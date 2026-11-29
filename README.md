@@ -38,7 +38,13 @@ The Week 1 entrance diagnostic was ungraded.
 | 3 | Estimate how much another agent reduces waiting and measure the simulation error | [Slides](slides/lecture3_error_control_sensitivity.pdf) | [Lab](notebooks/lecture3_simulation_error_control.ipynb) |
 | 4 | Fit service times and see how the choice of distribution affects waiting | [Slides](slides/lecture4_parameter_estimation.pdf) | [Lab](notebooks/lecture4_parameter_estimation.ipynb) |
 | 5 | Model callers who hang up while waiting. Compare arrival and service models using the call log | [Slides](slides/lecture5_evaluation_exercise.pdf) | [Lab](notebooks/lecture5_evaluation_exercise.ipynb) |
-| 6 | Check the combined model on December records and revisit the staffing decision | [Slides](slides/lecture6_model_selection_optimisation.pdf) | [Lab](notebooks/lecture6_model_selection_optimisation.ipynb) |
+| 6 | Check the model on December records and weigh adding, keeping or removing staff | [Slides](slides/lecture6_model_selection_optimisation.pdf) | [Lab](notebooks/lecture6_model_selection_optimisation.ipynb) |
+
+Open the Week 6 dashboards from your local copy of the repository. They work offline.
+
+1. Fit the model on **1–14 November**, compare assumptions on **15–30 November**, then check the frozen model on **1–31 December**. See how the log reveals the number of agents available and which assumptions matter for the fit. [Model fit](dashboards/lecture6.html)
+2. Read what the simulations support for Sunday–Thursday staffing and how uncertain each number is. Then test a staffing plan of your own on paired simulated days. [Staffing decision](dashboards/lecture6_simulation.html)
+3. Watch callers arrive, wait, reach an agent or hang up through a whole day. After you rebuild the pages from the raw months, the viewer replays any recorded date beside the model’s version of it. [Queue viewer](dashboards/lecture6_queue.html)
 
 Week 6 includes a project review. Bring one decision from your project. Show how you checked your model, give your estimate with its simulation uncertainty and explain what evidence might change your conclusion.
 

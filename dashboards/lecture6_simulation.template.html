@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staffing decision · AnonymousBank</title><style>__STYLES__</style>
+</head><body><main>
+<nav aria-label="Lecture dashboards"><span>Stochastic modelling · Lecture 6</span><a id="back-fit" href="lecture6.html">← Model fit</a><a href="lecture6_simulation.html" aria-current="page">Staffing decision</a><a href="lecture6_queue.html">Queue viewer</a></nav>
+<header><h1>Add, keep or remove agents?</h1>
+<p class="intro">The fitted model compares staffing options for Sunday–Thursday on identical simulated days. This page reports what those comparisons support, how uncertain each number is and where that uncertainty comes from.</p></header>
+
+<section class="panel answer" style="margin-top:1.3rem" aria-labelledby="answer-title">
+  <h2 id="answer-title">What the evidence supports</h2>
+  <ol id="answer"></ol>
+  <p class="muted" id="facts"></p>
+</section>
+
+<section class="panel">
+  <h2>1. Which version of the model matches the records?</h2>
+  <p>Two inputs remain uncertain after the fit. Calls grew longer after early November, and the log bounds the number of available agents without recording it. Four scenarios cover both. A simulated day uses the fitted arrivals, call lengths by period, three abandonment rates and the estimated capacity.</p>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Sunday–Thursday, whole day</th><th scope="col">Served within 1 min</th><th scope="col">Abandonment</th><th scope="col">Mean call length</th></tr></thead><tbody id="calibration"></tbody></table></div>
+  <p class="note" id="calibration-note"></p>
+  <p class="muted">Chosen model: the capacity of each half-hour is the mean number of agents busy while callers wait, with November call lengths. Longer calls: every call length multiplied by the December-to-November ratio. Spare agents: while nobody waits, capacity rises to the level the busy count reached for 5% of the half-hour. The simulated shares pool the callers of all simulated days.</p>
+  <div class="selectors"><label>Scenario for sections 2 to 4<select id="scenario"></select></label></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>2. What does one general agent change?</h2><span class="muted" id="steps-title"></span></div>
+  <p>Add or remove one general agent in a single period and leave the rest of the day as it is. Shares refer to callers who request an agent in that period. Abandoned calls count the whole day, because a shorter line also helps the next period.</p>
+  <div class="table-wrap"><table><thead>
+    <tr><th scope="col" rowspan="2">Period</th><th scope="col" rowspan="2">Agent-hours<br>per day</th><th scope="col" rowspan="2">Served within<br>1 min today</th><th scope="colgroup" colspan="3">One more agent</th><th scope="colgroup" colspan="3">One agent fewer</th></tr>
+    <tr><th scope="col">Served within 1 min</th><th scope="col">Abandoned calls<br>avoided per day</th><th scope="col">Avoided per<br>agent-hour</th><th scope="col">Served within 1 min</th><th scope="col">Extra abandoned<br>calls per day</th><th scope="col">Extra per agent-<br>hour saved</th></tr>
+  </thead><tbody id="steps"></tbody></table></div>
+  <h3 style="margin-top:1.2rem">How uncertain is the gain from one more agent?</h3>
+  <p>The estimate and its first two intervals belong to the chosen model. The last three columns compare all four scenarios and the refits.</p>
+  <div class="table-wrap"><table><thead>
+    <tr><th scope="col" rowspan="2">Period</th><th scope="colgroup" colspan="4">Abandoned calls avoided per day</th><th scope="col" rowspan="2">Avoided per agent-hour,<br>four scenarios</th><th scope="col" rowspan="2">Best period per<br>agent-hour, share of refits</th></tr>
+    <tr><th scope="col">Chosen model<br>estimate</th><th scope="col">Simulation<br>95% interval</th><th scope="col">Estimation<br>95% interval</th><th scope="col">Model: four<br>scenarios</th></tr>
+  </thead><tbody id="uncertainty"></tbody></table></div>
+  <div class="methods">
+    <article><h3>Simulation</h3><p>A finite number of simulated days leaves Monte Carlo error. The interval is the mean paired difference ± 1.96 standard errors. More simulated days shrink it.</p></article>
+    <article><h3>Estimation</h3><p>Ten training dates fix every input. Draw ten dates with replacement, refit arrivals, call lengths, patience and capacity, and simulate again. The interval spans the middle 95% of the refits.</p></article>
+    <article><h3>Model</h3><p>The four scenarios change assumptions that the records leave open. No probability attaches to them. Read the range as the answers of four defensible models.</p></article>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>3. What staffing does a decision rule ask for?</h2>
+  <p>An optimal schedule needs a rule that says what the bank wants. Choose a service target, or the number of abandoned calls an agent-hour must prevent to be worth its cost. The table reads the staffing each rule asks for from simulations that shift the general agents by −2 to +4 in every staffed period.</p>
+  <div class="selectors">
+    <label>Decision rule<select id="rule"><option value="level">Meet a service target in every period</option><option value="value">Add an agent-hour while it prevents enough abandoned calls</option></select></label>
+    <label><span id="threshold-label">Threshold</span><input id="threshold" type="number" required></label>
+  </div>
+  <div class="table-wrap"><table><thead>
+    <tr><th scope="col" rowspan="2">Period</th><th scope="col" rowspan="2">General agents<br>today</th><th scope="col" rowspan="2">Served within<br>1 min today</th><th scope="colgroup" colspan="4">Change in general agents by scenario</th><th scope="col" rowspan="2">Chosen model,<br>95% of refits</th></tr>
+    <tr><th scope="col">Chosen model</th><th scope="col">Longer calls</th><th scope="col">Spare agents</th><th scope="col">Spare agents,<br>longer calls</th></tr>
+  </thead><tbody id="plan"></tbody><tfoot id="plan-total"></tfoot></table></div>
+  <p class="muted note" id="plan-note"></p>
+  <div class="actions"><button type="button" id="load-plan">Test this plan below</button><span class="muted">The table assumes the same shift all day. The paired experiment runs the actual mix of changes.</span></div>
+</section>
+
+<form id="experiment" class="panel">
+  <h2>4. Test a staffing plan</h2>
+  <p>Run two versions of the same simulated days. Both see the same callers, call lengths and patience. The second applies your plan to the general agents.</p>
+  <h3 style="margin-top:.8rem">Change in general agents by period</h3>
+  <div class="selectors plan" id="plan-inputs"></div>
+  <h3 style="margin-top:.8rem">Assumptions</h3>
+  <div class="selectors">
+    <label>Agents available today<select id="capacity"></select></label>
+    <label>Multiply call lengths by<input id="scale" type="number" min="0.5" max="2" step="0.01" value="1" required></label>
+  </div>
+  <p class="muted" id="capacity-note"></p>
+  <details><summary>Fitted inputs and simulation settings</summary>
+    <div class="selectors"><label>Arrival rate<select id="demand"></select></label><label>Call lengths<select id="service"></select></label><label>Patience<select id="patience"></select></label><label>Queue order<select id="order"></select></label></div>
+    <div class="selectors"><label>Paired days<select id="reps"><option>50</option><option selected>200</option><option>600</option></select></label><label>Random seed<input id="seed" type="number" min="1" max="2147483646" step="1" value="2060" required></label></div>
+    <p class="muted">All input parameters come from 1–14 November. The seed reproduces the draws. Changing it gives a fresh experiment.</p>
+  </details>
+  <div class="actions"><button class="primary" id="run" type="submit">Run paired simulation</button><span class="muted" id="status" role="status" aria-live="polite"></span></div>
+</form>
+<div id="results" hidden>
+<section class="panel" style="margin-top:1rem"><h2>Effect over the whole day</h2>
+<p id="scenario-label" class="muted"></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Outcome</th><th scope="col">Today</th><th scope="col">Plan</th><th scope="col">Change</th><th scope="col">95% Monte Carlo interval</th><th scope="col">Pairs used</th></tr></thead><tbody id="totals"></tbody></table></div>
+<p class="note" id="staff-hours"></p>
+</section>
+<section class="panel"><h2>Capacity and effect by period</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Period</th><th scope="col">Mean general agents<br>today → plan</th><th scope="col">Served within 1 min<br>today → plan</th><th scope="col">Change</th><th scope="col">95% interval<br>(pp)</th><th scope="col">Abandoned calls per day,<br>change and 95% interval</th></tr></thead><tbody id="periods"></tbody></table></div>
+<p class="muted note">Percentage differences are in percentage points (pp). Within each pair, subtract today from the plan. The interval measures the Monte Carlo error of the average difference under the assumptions selected above. It says nothing about whether those assumptions hold at the bank. Each simulated day carries equal weight here, so levels differ slightly from the pooled shares in section 1.</p></section>
+<figure class="panel"><h2>Service within one minute</h2>
+<div class="legend"><span>Today</span><span>Plan</span></div>
+<div id="profile"></div><figcaption>Each row follows callers who requested an agent in that period. Later periods can feel the effect of an earlier staffing change. The night has about one request a day and almost no agents in the model.</figcaption>
+</figure>
+</div>
+
+<section class="panel" style="margin-top:1rem"><h2>What happens in one simulated day?</h2>
+<div class="methods">
+  <article><h3>Generate callers</h3><p>Draw exponential gaps at each period’s fitted rate. One Gamma draw scales all seven rates to make a whole day quieter or busier. Draw the call type and priority together from their early-November frequencies in that period.</p></article>
+  <article><h3>Staff the queue</h3><p>Each pool follows its half-hourly capacity. A level of 7.3 keeps seven agents for the half-hour and an eighth for its first nine minutes. An agent on a call when capacity falls finishes that call. A plan changes the general agents only.</p></article>
+  <article><h3>Follow each caller</h3><p>The day starts empty at midnight, when the fitted night has about one request. Callers wait in arrival order and hang up when their patience runs out. Everyone who requests service that day is followed to an outcome.</p></article>
+</div>
+<p class="muted note">This page covers Sunday–Thursday, which has ten training dates. Friday and Saturday have two each and shorter opening hours, too little to fit a day of their own. The log has no cost of an agent-hour, no value of an answered call and no roster, so the bank must supply the decision rule.</p>
+</section>
+<footer><a id="fit-link" href="lecture6.html">Inspect the model fit and the recorded agent activity</a></footer>
+<noscript>Enable JavaScript to run the simulation in your browser.</noscript></main>
+<script type="application/json" id="model-data">__MODEL__</script>
+<script type="application/json" id="decision-data">__DECISION__</script>
+<script>__COMMON__</script><script>__QUEUE__</script><script>__EXPERIMENT__</script>
+</body></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Queue viewer · AnonymousBank</title><style>__STYLES__</style>
+</head><body><main>
+<nav aria-label="Lecture dashboards"><span>Stochastic modelling · Lecture 6</span><a href="lecture6.html">Model fit</a><a href="lecture6_simulation.html">Staffing decision</a><a href="lecture6_queue.html" aria-current="page">Queue viewer</a></nav>
+<header><h1>Watch the queue through a day</h1>
+<p class="intro">Callers arrive, wait in line, reach an agent or hang up. Follow one recorded day beside the model’s version of the same day and look for the moments where they part.</p></header>
+<section class="panel" style="margin-top:1.3rem">
+  <div class="selectors">
+    <label id="date-field">Date<select id="date"></select></label>
+    <label id="mode-field">The model shows<select id="mode"><option value="replay">The same requests through the fitted queue</option><option value="simulated">A simulated Sunday–Thursday</option></select></label>
+    <label>Agents available in the model<select id="capacity"></select></label>
+    <label>Call lengths in the model<select id="service"></select></label>
+  </div>
+  <details><summary>More model settings</summary>
+    <div class="selectors"><label>Patience<select id="patience"></select></label><label>Queue order<select id="order"></select></label>
+    <label>Multiply call lengths by<input id="scale" type="number" min="0.5" max="2" step="0.01" value="1"></label>
+    <label id="seed-field">Random seed<input id="seed" type="number" min="1" max="2147483646" step="1" value="2060"></label></div>
+  </details>
+  <div class="actions player">
+    <button class="primary" id="play" type="button">Play</button>
+    <strong id="clock" aria-live="off">08:30:00</strong>
+    <label class="inline">Speed<select id="speed"><option value="60">1 minute per second</option><option value="300" selected>5 minutes per second</option><option value="900">15 minutes per second</option><option value="3600">1 hour per second</option></select></label>
+    <label class="inline">Go to<select id="jump"></select></label>
+  </div>
+  <input id="seek" type="range" min="0" step="10" value="30600" aria-label="Time of day">
+  <canvas id="timeline" role="img" aria-label="Callers waiting and agents on calls through the day"></canvas>
+  <p class="muted">Shaded area: callers waiting. Line: agents on calls. Both panels share one scale. Click the chart to move the clock.</p>
+</section>
+<section class="panel" id="panel-a">
+  <h2 id="title-a">What the bank recorded</h2>
+  <div class="scene"><canvas id="scene-a" role="img" aria-label="Recorded waiting lines and agents at the selected time"></canvas>
+  <table><tbody id="stats-a"></tbody></table></div>
+</section>
+<section class="panel">
+  <h2 id="title-b">The model</h2>
+  <div class="scene"><canvas id="scene-b" role="img" aria-label="Simulated waiting lines and agents at the selected time"></canvas>
+  <table><tbody id="stats-b"></tbody></table></div>
+</section>
+<section class="panel">
+  <h2>How to read the picture</h2>
+  <div class="legend key"><span class="k regular">Regular caller</span><span class="k priority">Priority 2 caller</span><span class="k internet">Internet caller</span><span class="k late">Has waited over a minute</span><span class="k lost">Hung up</span><span class="k free">Agent free</span><span class="k away">Agent away</span></div>
+  <div class="methods">
+    <article><h3>Waiting lines</h3><p>Each dot is one caller. The caller who has waited longest stands next to the agents. General and internet callers wait in separate lines for separate agents.</p></article>
+    <article><h3>Agents</h3><p>A filled circle is an agent on a call, and the white wedge grows as the call proceeds. In the records an agent counts as present from the first call of the day to the end of the last, so breaks stay invisible. In the model the scheduled number comes from the capacity estimate.</p></article>
+    <article><h3>Things to look for</h3><p>Find a moment when callers wait in the records while a present agent is free. Compare the number on calls in both panels during the morning peak. Switch the capacity to the daily peak and watch the model’s line disappear.</p></article>
+  </div>
+  <p class="muted note" id="missing" hidden>This copy shows simulated days only. To replay recorded dates, place both raw months in <code>data/raw/</code> and run <code>python3 data/build_lecture6_dashboard.py</code>. The builder writes the call-by-call replay file to the Git-ignored folder <code>data/private/</code> on your computer.</p>
+  <p class="muted note">Outcome shares count callers whose outcome is known by the time shown. The model draws call lengths and patience at random, so one replay is one possible version of the day. Change the seed to see another.</p>
+</section>
+<noscript>Enable JavaScript to run the viewer.</noscript></main>
+<script type="application/json" id="model-data">__MODEL__</script>
+<script src="../data/private/lecture6_days.js"></script>
+<script>__COMMON__</script><script>__QUEUE__</script><script>__VIEWER__</script>
+</body></html>

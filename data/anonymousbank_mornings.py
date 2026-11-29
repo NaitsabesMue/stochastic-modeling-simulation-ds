@@ -20,6 +20,14 @@ class AgentRequest(NamedTuple):
     service_type: str
 
 
+class PrioritizedRequest(NamedTuple):
+    arrival: int
+    wait: int
+    served: bool | None
+    service_type: str
+    priority: int
+
+
 class AgentService(NamedTuple):
     duration: int
     service_type: str
@@ -36,7 +44,7 @@ def clock_seconds(clock):
     return hour * 3600 + minute * 60 + second
 
 
-def load_mornings(raw_file: Path):
+def load_mornings(raw_file: Path, *, with_priority=False):
     """Return requests in clock order and service records, grouped by date."""
     requests, services = {}, {}
     with raw_file.open(encoding="latin-1", newline="") as source:
@@ -79,7 +87,11 @@ def load_mornings(raw_file: Path):
             served = outcome == "AGENT"
             if served and not service_start:
                 served = None
-            day_requests.append(AgentRequest(request_time - MORNING_START, wait, served, service_type))
+            request = (request_time - MORNING_START, wait, served, service_type)
+            if with_priority:
+                day_requests.append(PrioritizedRequest(*request, int(row["priority"])))
+            else:
+                day_requests.append(AgentRequest(*request))
 
     for calls in requests.values():
         calls.sort(key=lambda call: call.arrival)

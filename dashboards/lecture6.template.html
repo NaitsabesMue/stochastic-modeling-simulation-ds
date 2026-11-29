@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model fit · AnonymousBank</title><style>__STYLES__</style>
+</head><body><main>
+<nav aria-label="Lecture dashboards"><span>Stochastic modelling · Lecture 6</span><a href="lecture6.html" aria-current="page">Model fit</a><a id="to-sim" href="lecture6_simulation.html">Staffing decision →</a><a href="lecture6_queue.html">Queue viewer</a></nav>
+<header><h1>Can the model reproduce the bank’s queue?</h1>
+<p class="intro">Fit every input on early November. Replay the requests the bank recorded on later dates and compare the simulated queue with what happened. A staffing experiment is only as good as this comparison.</p></header>
+<div class="timeline" aria-label="Three uses of the 1999 records">
+  <article id="stage-fit"><h3>1–14 November · Fit</h3><small>Estimate arrivals, call lengths, patience and capacity.</small></article>
+  <article id="stage-validation"><h3>15–30 November · Compare</h3><small>Check competing assumptions on fresh days.</small></article>
+  <article id="stage-test"><h3>1–31 December · Final check</h3><small>Apply the chosen November model with its parameters frozen.</small></article>
+</div>
+<section class="panel" aria-labelledby="record-title">
+<h2 id="record-title">Choose the records and the model</h2>
+<div class="selectors">
+  <label>Records to compare<select id="split"><option value="validation">15–30 November · model comparison</option><option value="test">December · final check</option><option value="fit">1–14 November · in-sample fit</option></select></label>
+  <label>Day type<select id="group"></select></label><label>Period to inspect<select id="period"></select></label>
+</div>
+<div class="selectors assumptions">
+  <label>Arrival rate<select id="demand"></select></label><label>Call lengths<select id="service"></select></label>
+  <label>Patience<select id="patience"></select></label><label>Queue order<select id="order"></select></label>
+  <label>Agents available<select id="capacity"></select></label>
+</div>
+<p class="muted" id="scope" aria-live="polite"></p>
+</section>
+<section class="panel">
+  <h2>Does the replay match the records?</h2>
+  <p>Each row replays every recorded request of those dates through the simulated queue. The first replay gives each served caller the call length the bank recorded, so it tests capacity, patience and the queue rule. The second draws call lengths from the November fit, as a forecast must. The fit dates show how the model does on the days that supplied its inputs.</p>
+  <div class="table-wrap"><table><thead>
+    <tr><th scope="col" rowspan="2">Dates</th><th scope="col" rowspan="2">Observed<br>served within 1 min</th><th scope="colgroup" colspan="3">Replay with recorded call lengths</th><th scope="colgroup" colspan="3">Replay with fitted call lengths</th></tr>
+    <tr><th scope="col">Served within 1 min</th><th scope="col">Gap</th><th scope="col">Period error</th><th scope="col">Served within 1 min</th><th scope="col">Gap</th><th scope="col">Period error</th></tr>
+  </thead><tbody id="verdict"></tbody></table></div>
+  <p class="muted note" id="verdict-note"></p>
+</section>
+<div class="layout">
+<figure class="panel">
+  <div class="panel-head"><h2>The seven periods of the day</h2><label>Show<select id="graph"><option value="timely">Served within 1 minute (%)</option><option value="abandon">Abandonment (%)</option><option value="wait">Mean wait among served callers (s)</option><option value="count">Mean requests per day in each period</option><option value="sd">SD of request counts across days</option><option value="service">Mean service duration (s)</option></select></label></div>
+  <div class="legend"><span>Observed</span><span>Model</span></div>
+  <div id="profile"></div><figcaption id="graph-note"></figcaption>
+</figure>
+<section class="panel">
+  <h2 id="detail-title">Fit in the selected period</h2>
+  <p class="muted" id="counts"></p>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Input check</th><th scope="col">Observed</th><th scope="col">Fitted</th></tr></thead><tbody id="inputs"></tbody></table></div>
+  <h3 style="margin-top:1.1rem">Queue outcomes given the recorded arrivals</h3>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Outcome</th><th scope="col">Observed</th><th scope="col">Replay</th></tr></thead><tbody id="outcomes"></tbody></table></div>
+  <p class="note" id="daily-error"></p>
+  <details><summary>Service within one minute by date</summary>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Observed</th><th scope="col">Replay</th><th scope="col">Replay − observed</th></tr></thead><tbody id="daily-rows"></tbody></table></div>
+  </details>
+</section>
+</div>
+<section class="panel">
+  <div class="panel-head"><h2>How many agents were available?</h2><label>Agent pool<select id="pool"></select></label></div>
+  <p>The bank’s roster is not in the log. Service start and end times show how many agents were on calls at each second. While a caller waits, every available agent must be on a call, so the number busy at those moments measures the capacity. While nobody waits, the log shows only that at least the busy agents were available.</p>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Period</th><th scope="col">Share of time<br>a caller waits</th><th scope="col">Mean busy,<br>all clock time</th><th scope="col">Mean busy while<br>a caller waits</th><th scope="col">Daily peak busy,<br>min–max</th><th scope="col">Busy while waiting,<br>1–14 November</th><th scope="col">Assumed available<br>in the model</th></tr></thead><tbody id="activity"></tbody></table></div>
+  <details><summary id="occupancy-label">Time spent at each busy-agent count</summary><div class="table-wrap"><table><thead><tr><th>Agents on calls at once</th><th>1–14 November</th><th>Selected records</th></tr></thead><tbody id="occupancy"></tbody></table></div></details>
+  <p class="muted note">The first five columns describe the selected records. The last two come from 1–14 November and are averaged over the half-hours of each period. The chosen model takes the mean busy count while callers wait as the capacity of each half-hour. The spare variant keeps that level while callers wait and, for the rest of the half-hour, assumes the level the busy count reached or exceeded for 5% of the time. A daily peak can last a few seconds, and assuming it all period makes the queue far too fast.</p>
+</section>
+<section class="panel">
+  <h2>Which assumptions matter?</h2>
+  <p>Among the models that forecast call lengths, the lowest period error on 15–30 November for Sunday–Thursday selects the chosen model: lognormal call lengths by period and agent pool, three abandonment rates, first come first served, and capacity from the busy count while callers wait. One abandonment rate ties with three on this measure, and Week 5 preferred three rates on the recorded waiting times. December then tests the chosen model with nothing refitted. Each further row changes one assumption and replays the later records of the selected day type.</p>
+  <div class="table-wrap"><table><thead>
+    <tr><th scope="col" rowspan="2">One change from the chosen model</th><th scope="colgroup" colspan="3">15–30 November</th><th scope="colgroup" colspan="3">December</th></tr>
+    <tr><th scope="col">Served within 1 min,<br>whole-day gap</th><th scope="col">Period error</th><th scope="col">Abandonment<br>gap</th><th scope="col">Served within 1 min,<br>whole-day gap</th><th scope="col">Period error</th><th scope="col">Abandonment<br>gap</th></tr>
+  </thead><tbody id="ladder"></tbody></table></div>
+  <p class="muted note">All figures are in percentage points. A positive gap in service means the model serves callers faster than the bank did. Read both measures: with no abandonment and peak capacity the service gap can look small while the model loses no callers at all.</p>
+</section>
+<section class="panel">
+  <h2>What went into the fit?</h2>
+  <div class="methods">
+    <article><h3>Arrivals</h3><p>Use the second when a caller requested an agent. Within each period and day type, the fitted Poisson rate is the total requests divided by the full time observed. A shared Gamma multiplier allows a whole day to be quieter or busier. Friday and Saturday each have two training dates.</p></article>
+    <article><h3>Call lengths and patience</h3><p>Fit service durations of at least 10 seconds across early November: one lognormal, one per call type, or one per period and agent pool. Estimate abandonment rates from exits per minute spent waiting. Service ends our observation of a caller’s patience.</p></article>
+    <article><h3>Agents and pools</h3><p id="pool-note"></p><p>The model gives internet calls their own agents and line. All other call types share the general agents. Capacity is estimated for every half-hour, day type and pool.</p></article>
+    <article><h3>Checking the queue</h3><p>The replay starts empty on 1 November and carries waiting callers across period and date boundaries. A request with an unknown recorded outcome still enters the queue and is left out of both summaries. The replay keeps the recorded seconds. In Week 5, rebuilding request times from 15-minute counts changed the staffing gain by 0.3 points.</p></article>
+  </div>
+  <p class="muted note">Queue shares pool requests with known outcomes. Mean wait includes served callers with zero wait. A dash marks a measure with too few records. All-day results pool the seven periods. Callers who abandon have no recorded call length, so every replay draws theirs from the fit by period.</p>
+</section>
+<section class="panel" id="week5">
+<h2>What did the Week 5 morning exercise find?</h2>
+<details><summary>Open the 09:00–11:00 findings</summary>
+  <div class="methods">
+    <article><h3>Demand and timing</h3><p>A daily multiplier raised simulated count SD from 17.5 to 41.7 requests against 38.5 observed in later November. Weekday forecasts had only two training mornings per weekday. Exact request times put the mean busiest-minute count at 8.71, close to the observed 8.67.</p></article>
+    <article><h3>Phone menu and outcomes</h3><p>About 97% of menu entries became agent requests. The median menu time for those callers was 6 seconds. Adding abandonment reduced mean served wait from 249 to 36 seconds against 72 seconds observed in early November.</p></article>
+    <article><h3>Call type, priority and activity</h3><p>Type-specific fits reduced mean-duration error from 59 to 42 seconds. Among queued regular-banking callers who received service, median waits were 191 seconds at priority 1 and 136 at priority 2 in later November. Three to eight agents were already on calls at 09:00 on the training mornings.</p></article>
+  </div>
+</details>
+</section>
+<footer><a id="start-sim" href="lecture6_simulation.html">Use this model for the staffing decision →</a> · <a href="../data/anonymousbank_data_guide.md">AnonymousBank data guide and source</a></footer>
+<noscript>Enable JavaScript to compare the fitted models.</noscript>
+</main>
+<script type="application/json" id="model-data">__MODEL__</script>
+<script type="application/json" id="report-data">__REPORT__</script>
+<script>__COMMON__</script><script>__FIT__</script>
+</body></html>

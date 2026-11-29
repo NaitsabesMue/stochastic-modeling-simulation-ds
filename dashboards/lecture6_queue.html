@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Queue viewer · AnonymousBank</title><style>:root { color-scheme:light; --ink:#17313a; --muted:#52666c; --teal:#007266; --gold:#a95913; --line:#d5dfda; --paper:#f4f6f2; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.5 "Source Sans 3",system-ui,sans-serif; }
+main { max-width:80rem; margin:auto; padding:1.4rem clamp(1rem,4vw,3.5rem) 4rem; }
+nav { display:flex; gap:.75rem 1.3rem; flex-wrap:wrap; align-items:center; border-bottom:1px solid var(--line); padding-bottom:.55rem; }
+nav span { color:var(--muted); margin-right:auto; }
+a { color:var(--teal); text-underline-offset:3px; }
+nav a[aria-current] { color:var(--ink); font-weight:750; text-decoration:none; }
+h1,h2,h3,p,figure { margin:0; }
+h1 { margin:1.5rem 0 .3rem; font-size:clamp(1.95rem,4vw,3.1rem); line-height:1.12; letter-spacing:-.035em; }
+h2 { font-size:1.35rem; line-height:1.25; margin-bottom:.4rem; }
+h3 { font-size:1rem; margin-bottom:.3rem; }
+p+p { margin-top:.55rem; }
+.intro { max-width:75ch; color:var(--muted); font-size:1.06rem; }
+.timeline, .selectors, .layout, .methods { display:grid; gap:1rem; }
+.timeline { grid-template-columns:repeat(3,minmax(0,1fr)); margin:1.3rem 0; }
+.timeline article { padding:.6rem .85rem; border-left:3px solid #a1b7b0; }
+.timeline article.active { border-color:var(--teal); background:#e4efe8; }
+small,.muted,figcaption { color:var(--muted); font-size:.89rem; }
+small { display:block; }
+.selectors { grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); margin:.75rem 0; }
+.selectors.assumptions { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.panel { padding:clamp(.95rem,2vw,1.4rem); border:1px solid var(--line); border-radius:.6rem; background:white; min-width:0; }
+.panel+.panel, .layout+.panel { margin-top:1rem; }
+.layout { margin-top:1rem; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:start; }
+.layout>.panel { margin:0; }
+label { display:flex; flex-direction:column; gap:.22rem; font-size:.88rem; font-weight:660; }
+select,input,button { color:var(--ink); font:inherit; border:1px solid #9aada7; border-radius:.3rem; background:white; padding:.43rem .55rem; min-width:0; }
+input,select { width:100%; font-weight:450; }
+button { cursor:pointer; }
+button:disabled { opacity:.6; cursor:wait; }
+.primary { background:var(--teal); color:white; border-color:var(--teal); font-weight:700; padding:.52rem .95rem; }
+:focus-visible { outline:3px solid #2b69a4; outline-offset:2px; }
+.details { padding-top:.35rem; }
+details { margin-top:.55rem; }
+summary { color:var(--teal); font-weight:650; cursor:pointer; }
+summary + * { margin-top:.65rem; }
+.panel-head,.actions,.legend { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem 1rem; }
+.panel-head { justify-content:space-between; align-items:flex-start; margin-bottom:.6rem; }
+.actions { margin-top:.8rem; }
+.legend { font-size:.82rem; color:var(--muted); margin:.7rem 0; }
+.legend span::before { content:""; display:inline-block; width:1rem; height:.54rem; margin-right:.35rem; background:var(--teal); }
+.legend span+span::before { background:var(--gold); }
+.barrow { display:grid; grid-template-columns:minmax(6.5rem,1.05fr) minmax(1.5rem,2fr) minmax(4.4rem,.85fr); gap:.5rem; align-items:center; padding:.39rem 0; border-bottom:1px solid var(--line); }
+.barlabel { font-weight:620; font-size:.87rem; }
+.barlabel small { font-size:.77rem; font-weight:400; }
+.tracks { display:grid; gap:3px; }
+.track { height:.48rem; background:#eef2ef; }
+.track i { height:100%; display:block; background:var(--teal); }
+.track+.track i { background:var(--gold); }
+.values { font-variant-numeric:tabular-nums; display:grid; font-size:.81rem; line-height:1.15; text-align:right; }
+.table-wrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:.89rem; font-variant-numeric:tabular-nums; }
+th,td { text-align:right; padding:.41rem .4rem; border-bottom:1px solid var(--line); }
+th:first-child,td:first-child { text-align:left; }
+th { font-weight:650; }
+tbody td { white-space:nowrap; }
+figcaption,.note { margin-top:.65rem; }
+.note { padding:.65rem .8rem; border-left:3px solid var(--teal); background:#edf5f0; }
+.methods { grid-template-columns:repeat(auto-fit,minmax(14rem,1fr)); margin-top:.9rem; }
+footer { margin-top:1rem; }
+.answer { border-left:4px solid var(--teal); }
+.answer ol { margin:.4rem 0 .6rem; padding-left:1.3rem; max-width:100ch; }
+.answer li+li { margin-top:.5rem; }
+.selectors.plan { grid-template-columns:repeat(6,minmax(0,1fr)); }
+thead th[colspan] { text-align:center; }
+tfoot th,tfoot td { font-weight:650; border-top:2px solid var(--line); border-bottom:0; }
+.player { margin:.7rem 0 .4rem; }
+.player strong { font-size:1.35rem; font-variant-numeric:tabular-nums; min-width:9.5rem; }
+label.inline { flex-direction:row; align-items:center; gap:.4rem; }
+label.inline select { width:auto; }
+input[type=range] { padding:0; border:0; accent-color:var(--teal); }
+canvas { display:block; width:100%; }
+#timeline { cursor:pointer; margin-top:.3rem; }
+.scene { display:grid; grid-template-columns:minmax(0,1fr) 15.5rem; gap:1rem; align-items:start; }
+.scene table { font-size:.84rem; }
+.key { gap:.45rem 1.2rem; }
+.legend.key span::before { width:.62rem; height:.62rem; border-radius:50%; background:var(--teal); }
+.legend.key .priority::before { background:var(--gold); }
+.legend.key .internet::before { background:#2b69a4; }
+.legend.key .late::before { background:var(--teal); box-shadow:0 0 0 2px var(--ink); }
+.legend.key .lost::before { background:white; box-shadow:0 0 0 2px #b3261e; }
+.legend.key .free::before { background:white; box-shadow:0 0 0 2px var(--teal); }
+.legend.key .away::before { background:#eef2ef; box-shadow:0 0 0 1px #9aada7; }
+code { font-size:.9em; }
+[hidden] { display:none!important; }
+@media(max-width:800px) { .layout,.scene { grid-template-columns:1fr; } .selectors.plan { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:550px) {
+ .timeline { grid-template-columns:1fr; gap:.25rem; }
+ .timeline article { padding:.3rem .7rem; }
+ .timeline article h3 { display:inline; margin-right:.22rem; }
+ .timeline article small { display:inline; }
+ .selectors,.selectors.assumptions,.selectors.plan { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+ .barrow { grid-template-columns:6.5rem minmax(1.6rem,1fr) 4.4rem; }
+ nav span { flex-basis:100%; }
+}
+</style>
+</head><body><main>
+<nav aria-label="Lecture dashboards"><span>Stochastic modelling · Lecture 6</span><a href="lecture6.html">Model fit</a><a href="lecture6_simulation.html">Staffing decision</a><a href="lecture6_queue.html" aria-current="page">Queue viewer</a></nav>
+<header><h1>Watch the queue through a day</h1>
+<p class="intro">Callers arrive, wait in line, reach an agent or hang up. Follow one recorded day beside the model’s version of the same day and look for the moments where they part.</p></header>
+<section class="panel" style="margin-top:1.3rem">
+  <div class="selectors">
+    <label id="date-field">Date<select id="date"></select></label>
+    <label id="mode-field">The model shows<select id="mode"><option value="replay">The same requests through the fitted queue</option><option value="simulated">A simulated Sunday–Thursday</option></select></label>
+    <label>Agents available in the model<select id="capacity"></select></label>
+    <label>Call lengths in the model<select id="service"></select></label>
+  </div>
+  <details><summary>More model settings</summary>
+    <div class="selectors"><label>Patience<select id="patience"></select></label><label>Queue order<select id="order"></select></label>
+    <label>Multiply call lengths by<input id="scale" type="number" min="0.5" max="2" step="0.01" value="1"></label>
+    <label id="seed-field">Random seed<input id="seed" type="number" min="1" max="2147483646" step="1" value="2060"></label></div>
+  </details>
+  <div class="actions player">
+    <button class="primary" id="play" type="button">Play</button>
+    <strong id="clock" aria-live="off">08:30:00</strong>
+    <label class="inline">Speed<select id="speed"><option value="60">1 minute per second</option><option value="300" selected>5 minutes per second</option><option value="900">15 minutes per second</option><option value="3600">1 hour per second</option></select></label>
+    <label class="inline">Go to<select id="jump"></select></label>
+  </div>
+  <input id="seek" type="range" min="0" step="10" value="30600" aria-label="Time of day">
+  <canvas id="timeline" role="img" aria-label="Callers waiting and agents on calls through the day"></canvas>
+  <p class="muted">Shaded area: callers waiting. Line: agents on calls. Both panels share one scale. Click the chart to move the clock.</p>
+</section>
+<section class="panel" id="panel-a">
+  <h2 id="title-a">What the bank recorded</h2>
+  <div class="scene"><canvas id="scene-a" role="img" aria-label="Recorded waiting lines and agents at the selected time"></canvas>
+  <table><tbody id="stats-a"></tbody></table></div>
+</section>
+<section class="panel">
+  <h2 id="title-b">The model</h2>
+  <div class="scene"><canvas id="scene-b" role="img" aria-label="Simulated waiting lines and agents at the selected time"></canvas>
+  <table><tbody id="stats-b"></tbody></table></div>
+</section>
+<section class="panel">
+  <h2>How to read the picture</h2>
+  <div class="legend key"><span class="k regular">Regular caller</span><span class="k priority">Priority 2 caller</span><span class="k internet">Internet caller</span><span class="k late">Has waited over a minute</span><span class="k lost">Hung up</span><span class="k free">Agent free</span><span class="k away">Agent away</span></div>
+  <div class="methods">
+    <article><h3>Waiting lines</h3><p>Each dot is one caller. The caller who has waited longest stands next to the agents. General and internet callers wait in separate lines for separate agents.</p></article>
+    <article><h3>Agents</h3><p>A filled circle is an agent on a call, and the white wedge grows as the call proceeds. In the records an agent counts as present from the first call of the day to the end of the last, so breaks stay invisible. In the model the scheduled number comes from the capacity estimate.</p></article>
+    <article><h3>Things to look for</h3><p>Find a moment when callers wait in the records while a present agent is free. Compare the number on calls in both panels during the morning peak. Switch the capacity to the daily peak and watch the model’s line disappear.</p></article>
+  </div>
+  <p class="muted note" id="missing" hidden>This copy shows simulated days only. To replay recorded dates, place both raw months in <code>data/raw/</code> and run <code>python3 data/build_lecture6_dashboard.py</code>. The builder writes the call-by-call replay file to the Git-ignored folder <code>data/private/</code> on your computer.</p>
+  <p class="muted note">Outcome shares count callers whose outcome is known by the time shown. The model draws call lengths and patience at random, so one replay is one possible version of the day. Change the seed to see another.</p>
+</section>
+<noscript>Enable JavaScript to run the viewer.</noscript></main>
+<script type="application/json" id="model-data">{"edges":[0,25200,28800,32400,39600,61200,82800,86400],"epochs":["Night","Opening","Build-up","Morning peak","Daytime","Evening","Late"],"types":["PS","PE","IN","NE","NW","TT"],"pools":["General","Internet"],"poolOf":[0,0,1,0,0,0],"bin":1800,"service":{"pooled":[4.769008750769294,0.9888129982547021],"byType":[[4.7477089116293865,0.8894024335230107],[5.184909859226282,0.8436060795502297],[5.595654397704621,0.9369687165264768],[5.134491187675758,0.9281595605596386],[4.2382650925359036,0.9502920825118181],[4.237352475289884,1.2456247384093695]],"byPeriod":[[[4.724927481486716,0.9361325437994296],[4.605927882983147,0.8145956722704262],[4.4610523115778475,1.1170138929203879],[4.829244758968232,0.9396461427079369],[4.8490536622379405,0.8873416633500495],[4.548112367351622,0.9675007055942212],[4.5308452552347465,0.7509284546660454]],[[5.595654397704621,0.9369687165264768],[5.595654397704621,0.9369687165264768],[5.631083883396754,0.9850320912833735],[5.504925813541188,0.9708110761805242],[5.572873915232886,0.9277130488625142],[5.673992508092055,0.9257462574671321],[5.578238318247003,0.9132462825205786]]]},"constant":0.0024780447106509227,"three":[0.00298666395151762,0.0024082381998529524,0.0016333643911473914],"groups":{"work":{"days":10,"meanCounts":[1.5,44.7,90.0,311.5,762.3,461.0,49.5],"dispersion":0.016278167528272994,"marks":[[[0,6],[4,8],[11,1]],[[0,277],[1,90],[3,4],[4,16],[6,10],[7,3],[8,35],[9,1],[10,9],[11,2]],[[0,436],[1,144],[2,3],[3,2],[4,42],[6,30],[7,14],[8,210],[10,16],[11,3]],[[0,1130],[1,985],[2,6],[3,6],[4,161],[6,164],[7,275],[8,352],[10,29],[11,7]],[[0,2871],[1,2107],[2,11],[3,10],[4,463],[6,442],[7,558],[8,1027],[10,87],[11,47]],[[0,2108],[1,849],[2,11],[3,3],[4,493],[6,199],[7,136],[8,687],[9,2],[10,96],[11,26]],[[0,241],[1,90],[2,1],[3,2],[4,72],[6,25],[7,11],[8,36],[10,15],[11,2]]],"capacity":{"mixed":[[0.7,0,0,0,0,0,0,0,0,0,0,0,0,0.7,2.55,2.77,3.9,4.84,6.3,7.48,7.59,7.78,6.62,6.73,6.49,6.94,5.68,6.27,6.85,6.95,6.48,6.55,6.15,5.51,4.23,4.5,4.71,4.32,3.89,4.28,4.08,4.25,4.08,3.94,3.14,2.8,2.73,2.44],[0.4,0.0,0,0,0,0,0,0,0,0,0,0,0,0,0.5,0.7,1.0,1.15,1.27,1.24,1.65,1.58,1.27,1.38,1.43,1.64,1.36,1.38,1.56,1.5,1.28,1.44,1.25,1.6,1.59,1.58,1.69,1.64,1.97,1.83,1.39,1.64,1.76,1.56,1.32,1.58,1.3,1.28]],"waiting":[[0.7,0,0,0,0,0,0,0,0,0,0,0,0,0.7,1.79,2.4,3.24,4.09,5.55,7.32,7.38,7.24,6.0,6.15,5.74,6.13,4.91,5.34,6.21,6.17,6.36,6.28,5.53,4.77,3.54,3.64,4.11,3.95,3.13,3.45,3.27,3.47,3.41,3.46,2.43,2.49,2.2,2.07],[0.4,0.0,0,0,0,0,0,0,0,0,0,0,0,0,0.5,0.7,1.0,1.15,1.13,0.9,1.33,0.26,0.9,1.04,0.97,1.13,0.84,1.25,1.33,1.49,1.07,1.15,1.25,1.58,1.53,1.23,1.59,1.4,1.74,1.83,1.28,1.64,1.63,1.4,1.05,1.52,1.3,1.28]],"peak":[[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,3.0,3.0,5.0,6.0,7.0,9.0,9.0,9.0,8.0,8.5,7.5,8.0,7.5,7.5,8.0,8.0,7.5,8.0,7.5,6.0,5.0,5.0,5.0,5.5,4.5,5.5,5.0,5.0,4.5,4.0,4.0,3.5,3.0,3.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.5,1.0,1.0,1.0,2.0,2.0,2.0,2.0,1.5,1.5,1.0,2.0,2.0,2.0,2.0,2.0,1.0,1.5,1.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,1.5,2.0,2.0,1.5,2.0,1.0,1.0]]}},"fri":{"days":2,"meanCounts":[2.0,31.0,65.0,168.0,191.0,0.0,0.0],"dispersion":0.011639988699969834,"marks":[[[0,3],[10,1]],[[0,42],[1,2],[4,6],[6,2],[8,7],[10,2],[11,1]],[[0,75],[1,12],[4,10],[6,3],[7,1],[8,28],[10,1]],[[0,165],[1,72],[2,1],[3,1],[4,42],[6,6],[7,4],[8,39],[10,5],[11,1]],[[0,189],[1,60],[2,1],[4,40],[6,9],[7,4],[8,64],[10,10],[11,5]],[],[]],"capacity":{"mixed":[[0.5,0,0,0,0,0,0,0,0,0,0,0,0,1.5,3,3.5,4.5,4.26,4.79,5.07,4.4,4.5,4.75,4.31,4.2,5,3.5,3.79,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.06,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1.5,2,2,2,2.5,2.5,1.5,1.5,1.5,2,1.5,2,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"waiting":[[0.5,0,0,0,0,0,0,0,0,0,0,0,0,1.5,3,3.5,4.5,3.75,4.05,4.61,3.44,3.73,4.13,3.24,3.44,5,3.5,2.89,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.06,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1.5,2,2,2,2.5,2.5,1.5,1.5,1.5,2,1.5,2,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"peak":[[0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.5,3.0,3.5,4.5,5.0,5.5,5.5,5.5,5.5,5.5,5.0,5.5,5.0,3.5,4.5,3.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,1.0,1.5,2.0,2.0,2.0,2.5,2.5,1.5,1.5,1.5,2.0,1.5,2.0,1.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]]}},"sat":{"days":2,"meanCounts":[0.0,0.0,0.0,0.0,0.0,176.5,26.5],"dispersion":0.020747894877332623,"marks":[[],[],[],[],[],[[0,221],[1,27],[3,1],[4,34],[6,30],[7,4],[8,32],[10,3],[11,1]],[[0,36],[4,12],[6,3],[8,2]]],"capacity":{"mixed":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,3.15,4,3.47,3,4,3.5,4,3.5,3,3.5],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,1.5,1,1,1.5,1,1.5,1.5,1.5,1.5]],"waiting":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,2.34,4,3.3,3,4,3.5,4,3.5,3,3.5],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,1.5,1,1,1.5,1,1.5,1.5,1.5,1.5]],"peak":[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.5,3.5,4.0,4.0,3.0,4.0,3.5,4.0,3.5,3.0,3.5],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.5,1.5,1.0,1.0,1.5,1.0,1.5,1.5,1.5,1.5]]}}}}</script>
+<script src="../data/private/lecture6_days.js"></script>
+<script>"use strict";
+const model = JSON.parse(document.getElementById("model-data").textContent);
+const el = id => document.getElementById(id);
+const whole = model.epochs.length;
+const fields = ["group", "period", "demand", "service", "patience", "order", "capacity"];
+const groupNames = {work: "Sunday–Thursday", fri: "Friday", sat: "Saturday"};
+const names = ["Served within 1 min", "Abandonment", "Mean wait among served callers",
+  "Within 1 min, priority 0 or 1", "Within 1 min, priority 2"];
+const units = ["%", "%", " s", "%", "%"];
+const serviceNames = {byPeriod: "Lognormal by period and agent pool", byType: "Lognormal by call type",
+  pooled: "One lognormal", recorded: "Recorded durations"};
+const capacityNames = {waiting: "Busy while callers wait", mixed: "Busy while callers wait, spare otherwise",
+  peak: "Daily peak of busy agents"};
+const clock = value => String(value / 3600).padStart(2, "0") + ":00";
+const clockRange = i => clock(model.edges[i]) + "–" + clock(model.edges[i + 1]);
+function options(node, choices) {
+  if (node) for (const [value, label] of choices) node.add(new Option(label, value));
+}
+function initChoices(initialPeriod, services) {
+  options(el("group"), Object.entries(groupNames));
+  options(el("period"), [[-1, "Whole day"], ...model.epochs.map((name, i) => [i, name + " · " + clockRange(i)])]);
+  options(el("demand"), [["gamma","Rate varies between days"],["fixed","Same rate on comparable days"]]);
+  options(el("service"), services.map(key => [key, serviceNames[key]]));
+  options(el("patience"), [["three","Three rates by time waited"],["constant","One constant rate"],["none","No abandonment"]]);
+  options(el("order"), [["fifo","First come, first served"],["credit","90-second priority credit"]]);
+  options(el("capacity"), Object.entries(capacityNames));
+  if (el("period")) el("period").value = String(initialPeriod);
+  const query = new URLSearchParams(location.search);
+  for (const id of fields) {
+    if (el(id) && [...el(id).options].some(option => option.value === query.get(id))) el(id).value = query.get(id);
+  }
+}
+// A page without one of the shared controls leaves that choice out of its links.
+function choices() { return Object.fromEntries(fields.filter(id => el(id)).map(id => [id, el(id).value])); }
+function otherPage(name) { return name + "?" + new URLSearchParams(choices()); }
+
+function fmt(x, unit = "", signed = false, digits = 1) {
+  if (!Number.isFinite(x)) return "—";
+  const rounded = Number(x.toFixed(digits));
+  return (signed && rounded > 0 ? "+" : rounded < 0 ? "−" : "") + Math.abs(rounded).toFixed(digits) + unit;
+}
+const range = (low, high, unit = "", digits = 1) => fmt(low, "", false, digits) + " to " + fmt(high, unit, false, digits);
+// Mean capacity over one period, or over the staffed day when period is `whole`.
+function meanCapacity(group, mode, pool, period) {
+  const levels = model.groups[group].capacity[mode][pool];
+  const first = period === whole ? 0 : model.edges[period] / model.bin;
+  const last = period === whole ? levels.length : model.edges[period + 1] / model.bin;
+  return levels.slice(first, last).reduce((a, b) => a + b, 0) / (last - first);
+}
+function tableRows(id, rows) {
+  const body = el(id);
+  body.replaceChildren();
+  for (const values of rows) {
+    const row = body.insertRow();
+    values.forEach((value, i) => {
+      const cell = document.createElement(i === 0 ? "th" : "td");
+      if (!i) cell.scope = "row";
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+  }
+}
+function profileChart(id, series, unit, maximum) {
+  const node = el(id);
+  node.replaceChildren();
+  const limit = maximum || Math.max(1, ...series.flat().filter(Number.isFinite));
+  series.forEach((pair, i) => {
+    const row = document.createElement("div");
+    row.className = "barrow";
+    const label = document.createElement("span");
+    label.className = "barlabel";
+    label.textContent = model.epochs[i];
+    const times = document.createElement("small");
+    times.textContent = clockRange(i);
+    label.appendChild(times);
+    const tracks = document.createElement("div");
+    tracks.className = "tracks";
+    tracks.setAttribute("aria-hidden", "true");
+    const values = document.createElement("div");
+    values.className = "values";
+    for (const value of pair) {
+      const track = document.createElement("div"), fill = document.createElement("i");
+      track.className = "track";
+      fill.style.width = (Number.isFinite(value) ? Math.min(100, 100 * value / limit) : 0) + "%";
+      track.appendChild(fill);
+      tracks.appendChild(track);
+      const number = document.createElement("span");
+      number.textContent = fmt(value, unit);
+      values.appendChild(number);
+    }
+    row.append(label, tracks, values);
+    node.appendChild(row);
+  });
+}
+</script><script>/* The same event loop drives the historical replays, the decision evidence and the live experiment. */
+const QueueModel = (() => {
+  "use strict";
+  const DAY = 86400;
+
+  class Random {
+    constructor(seed) {
+      this.state = Math.max(1, Math.trunc(seed) % 2147483647);
+    }
+    uniform() {
+      this.state = this.state * 16807 % 2147483647;
+      return this.state / 2147483647;
+    }
+    exponential() { return -Math.log(this.uniform()); }
+    normal() { return Math.sqrt(2 * this.exponential()) * Math.cos(2 * Math.PI * this.uniform()); }
+    gamma(shape) {
+      if (shape < 1) return this.gamma(shape + 1) * this.uniform() ** (1 / shape);
+      const d = shape - 1 / 3, c = 1 / Math.sqrt(9 * d);
+      for (;;) {
+        const normal = this.normal(), v = (1 + c * normal) ** 3;
+        if (v > 0 && Math.log(this.uniform()) < normal ** 2 / 2 + d * (1 - v + Math.log(v))) return d * v;
+      }
+    }
+  }
+
+  // Every call carries one normal and one exponential draw. All service and
+  // patience models transform the same two draws, so switching a model keeps
+  // the comparison matched. A recorded duration replaces the draw in a replay.
+  function makeCall(model, rng, time, epoch, kind, high, focal, known = true, recorded = 0) {
+    const z = rng.normal(), h = rng.exponential();
+    const rates = model.three;
+    let left = h, band = 0;
+    while (band < 2 && left > 60 * rates[band]) { left -= 60 * rates[band]; band++; }
+    const pool = model.poolOf[kind];
+    const draw = ([m, s]) => Math.exp(m + s * z);
+    const byPeriod = draw(model.service.byPeriod[pool][epoch]);
+    return {time, epoch, pool, high, focal, known,
+      pooled: draw(model.service.pooled), byType: draw(model.service.byType[kind]), byPeriod,
+      recorded: recorded > 0 ? recorded : byPeriod,
+      constant: h / model.constant, three: 60 * band + left / rates[band]};
+  }
+
+  // A profile has one capacity per half-hour. A level such as 7.3 keeps seven
+  // agents for the half-hour and an eighth for its first 0.3 × 30 minutes.
+  function addShifts(shifts, model, offset, profile, focal) {
+    profile.forEach((level, bin) => {
+      const time = offset + bin * model.bin, whole = Math.floor(level + 1e-9), part = level - whole;
+      const epoch = model.edges.findIndex(edge => edge > bin * model.bin) - 1;
+      if (part > 1e-6) {
+        shifts.push({time, n: whole + 1, epoch, focal});
+        shifts.push({time: time + part * model.bin, n: whole, epoch, focal});
+      } else shifts.push({time, n: whole, epoch, focal});
+    });
+  }
+
+  function generateDay(calls, model, profile, offset, variableDemand, rng) {
+    const phi = profile.dispersion;
+    const factor = variableDemand && phi > 0 ? phi * rng.gamma(1 / phi) : 1;
+    profile.meanCounts.forEach((average, epoch) => {
+      if (average === 0) return;
+      const start = offset + model.edges[epoch], end = offset + model.edges[epoch + 1];
+      const meanGap = (end - start) / (factor * average);
+      const marks = profile.marks[epoch];
+      const total = marks.reduce((sum, pair) => sum + pair[1], 0);
+      for (let time = start + meanGap * rng.exponential(); time < end; time += meanGap * rng.exponential()) {
+        let u = rng.uniform() * total, mark = 0;
+        for (const [code, count] of marks) {
+          mark = code;
+          if ((u -= count) < 0) break;
+        }
+        calls.push(makeCall(model, rng, time, epoch, Math.floor(mark / 2), mark % 2 === 1, true));
+      }
+    });
+  }
+
+  // One simulated day starts empty at midnight. The fitted night has about one
+  // request, so the previous day leaves nothing behind. The schedule continues
+  // into the next morning so that late callers reach an outcome.
+  function makeTrial(model, group, settings, rng) {
+    const demandRng = new Random(1 + Math.floor(rng.uniform() * 2147483646));
+    const profile = model.groups[group];
+    const calls = [];
+    generateDay(calls, model, profile, 0, settings.demand === "gamma", demandRng);
+    const shifts = profile.capacity[settings.capacity].map(levels => {
+      const pool = [];
+      addShifts(pool, model, 0, levels, true);
+      addShifts(pool, model, DAY, levels, false);
+      return pool;
+    });
+    return {calls, shifts};
+  }
+
+  // A staffing plan adds or removes general agents by period on the focal day.
+  function capacity(shift, change, pool) {
+    const delta = pool === 0 && shift.focal && change.agents ? change.agents[shift.epoch] || 0 : 0;
+    return Math.max(0, shift.n + delta);
+  }
+
+  function runPool(calls, members, shifts, settings, change, pool, waits) {
+    const queues = [[], []], head = [0, 0], finishes = [];
+    const scale = settings.scale || 1;
+    let arrival = 0, shift = 0, available = 0;
+    while (arrival < members.length || head[0] < queues[0].length || head[1] < queues[1].length) {
+      const nextArrival = arrival < members.length ? calls[members[arrival]].time : Infinity;
+      const nextShift = shift < shifts.length ? shifts[shift].time : Infinity;
+      const now = Math.min(nextArrival, nextShift, ...finishes);
+      if (now === Infinity) break;
+      for (let j = finishes.length - 1; j >= 0; j--) {
+        if (finishes[j] <= now) finishes.splice(j, 1);
+      }
+      while (shift < shifts.length && shifts[shift].time <= now) available = capacity(shifts[shift++], change, pool);
+      while (arrival < members.length && calls[members[arrival]].time <= now) {
+        const index = members[arrival++];
+        queues[Number(settings.order === "credit" && calls[index].high)].push(index);
+      }
+      // An agent on a call when capacity falls completes that call. New
+      // service starts once the number on calls is below the new capacity.
+      while (finishes.length < available) {
+        const regular = queues[0][head[0]], high = queues[1][head[1]];
+        if (regular === undefined && high === undefined) break;
+        let lane = 0;
+        if (regular === undefined || (high !== undefined && calls[high].time - 90 < calls[regular].time)) lane = 1;
+        const index = queues[lane][head[lane]++], call = calls[index], wait = now - call.time;
+        if (settings.patience !== "none" && wait > call[settings.patience]) continue;
+        waits[index] = wait;
+        finishes.push(now + call[settings.service] * scale);
+      }
+    }
+    // -1 denotes a caller who hung up. A caller with unlimited patience and no
+    // future capacity has no outcome and is recorded as -2.
+    if (settings.patience === "none") {
+      for (let lane = 0; lane < 2; lane++) {
+        for (let j = head[lane]; j < queues[lane].length; j++) waits[queues[lane][j]] = -2;
+      }
+    }
+  }
+
+  // Each pool has its own agents and its own line. Calls must be in time order.
+  function runQueue(calls, shifts, settings, change = {}) {
+    const waits = new Float64Array(calls.length).fill(-1);
+    const members = shifts.map(() => []);
+    calls.forEach((call, i) => members[call.pool].push(i));
+    shifts.forEach((schedule, pool) => runPool(calls, members[pool], schedule, settings, change, pool, waits));
+    return waits;
+  }
+
+  // General agent-hours scheduled in each period of the focal day.
+  function agentHours(shifts, change, periods) {
+    const hours = new Array(periods).fill(0);
+    shifts[0].forEach((shift, i) => {
+      if (shift.focal) hours[shift.epoch] += capacity(shift, change, 0) * (shifts[0][i + 1].time - shift.time) / 3600;
+    });
+    return hours;
+  }
+
+  function emptyCounts() {
+    return {n: 0, served: 0, abandon: 0, timely: 0, seconds: 0, groups: [0, 0], groupTimely: [0, 0]};
+  }
+
+  function record(counts, wait, high) {
+    counts.n++;
+    counts.groups[Number(high)]++;
+    if (wait === -1) counts.abandon++;
+    if (wait < 0) return;
+    counts.served++;
+    counts.seconds += wait;
+    if (wait <= 60) { counts.timely++; counts.groupTimely[Number(high)]++; }
+  }
+
+  function metrics(counts, min = 1) {
+    const percent = (v, n) => n >= min ? 100 * v / n : null;
+    return [percent(counts.timely, counts.n), percent(counts.abandon, counts.n),
+      counts.served >= min ? counts.seconds / counts.served : null,
+      percent(counts.groupTimely[0], counts.groups[0]), percent(counts.groupTimely[1], counts.groups[1])];
+  }
+
+  // Counts by period for the callers of the focal day, with the whole day last.
+  function tally(calls, waits, periods) {
+    const totals = Array.from({length: periods + 1}, emptyCounts);
+    calls.forEach((call, i) => {
+      if (!call.focal || !call.known) return;
+      record(totals[call.epoch], waits[i], call.high);
+      record(totals[periods], waits[i], call.high);
+    });
+    return totals;
+  }
+
+  return {DAY, Random, makeCall, addShifts, generateDay, makeTrial, runQueue, capacity, agentHours,
+    emptyCounts, record, metrics, tally};
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = QueueModel;
+</script><script>"use strict";
+/* Animate one day of the call centre: callers arrive, wait, reach an agent or hang up. */
+const DAY = QueueModel.DAY, END = DAY + 1800;
+const recorded = window.RECORDED_DAYS || null;
+const colour = {regular: "#007266", priority: "#a95913", internet: "#2b69a4", lost: "#b3261e",
+  ink: "#17313a", muted: "#52666c", line: "#d5dfda", idle: "#ffffff", off: "#eef2ef"};
+const classOf = item => item.pool === 1 ? "internet" : item.high ? "priority" : "regular";
+const hhmmss = t => {
+  const s = Math.floor(t);
+  return [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map(x => String(x).padStart(2, "0")).join(":");
+};
+const epochOf = time => Math.max(0, model.edges.findIndex(edge => edge > time % DAY) - 1);
+
+/* ---------- Build a day: one item per caller ---------- */
+// item: arrive, start (null if never served), end (service end, or the moment of leaving the line),
+// seat, pool, high, lost (hung up), known.
+function recordedDay(date) {
+  const items = recorded[date].calls.map(([time, kind, high, wait, outcome, duration, seat]) => ({
+    arrive: time, start: outcome === 1 ? time + wait : null, end: outcome === 1 ? time + wait + duration : time + wait,
+    seat, pool: model.poolOf[kind], high: Boolean(high), lost: outcome === 0, known: outcome !== -1}));
+  // An agent counts as present from their first call of the day to the end of their last.
+  const seats = model.pools.map(() => []);
+  for (const item of items) {
+    if (item.start === null || item.seat < 0) continue;
+    const seat = seats[item.pool][item.seat] ??= {from: item.start, to: item.end};
+    seat.from = Math.min(seat.from, item.start);
+    seat.to = Math.max(seat.to, item.end);
+  }
+  return {items, seats, capacity: null};
+}
+
+function modelDay(source, date, settings, seed) {
+  const rng = new QueueModel.Random(seed);
+  let calls, shifts;
+  if (source === "replay") {
+    const day = recorded[date];
+    calls = day.calls.map(([time, kind, high, , outcome, duration]) =>
+      QueueModel.makeCall(model, rng, time, epochOf(time), kind, Boolean(high), true, outcome !== -1, duration));
+    shifts = model.groups[day.group].capacity[settings.capacity].map(levels => {
+      const pool = [];
+      QueueModel.addShifts(pool, model, 0, levels, true);
+      QueueModel.addShifts(pool, model, DAY, levels, false);
+      return pool;
+    });
+  } else ({calls, shifts} = QueueModel.makeTrial(model, "work", {...settings, demand: "gamma"}, rng));
+  const waits = QueueModel.runQueue(calls, shifts, settings);
+  const items = calls.map((call, i) => {
+    const served = waits[i] >= 0;
+    const leave = settings.patience === "none" ? END : call.time + call[settings.patience];
+    return {arrive: call.time, start: served ? call.time + waits[i] : null,
+      end: served ? call.time + waits[i] + call[settings.service] * settings.scale : leave,
+      seat: -1, pool: call.pool, high: call.high, lost: !served, known: call.known};
+  });
+  // Seat each served caller with the lowest-numbered agent who is free at that moment.
+  const free = model.pools.map(() => []);
+  for (const item of items.filter(item => item.start !== null).sort((a, b) => a.start - b.start)) {
+    const pool = free[item.pool];
+    let seat = pool.findIndex(until => until <= item.start);
+    if (seat === -1) seat = pool.length;
+    pool[seat] = item.end;
+    item.seat = seat;
+  }
+  return {items, seats: free.map(pool => pool.map(() => null)), capacity: shifts};
+}
+
+// Per-minute profile of callers waiting and agents on calls, for the timeline.
+function profile(day) {
+  const minutes = END / 60, waiting = new Float32Array(minutes), busy = new Float32Array(minutes);
+  const add = (series, from, to) => {
+    for (let m = Math.max(0, Math.floor(from / 60)); m < Math.min(minutes, to / 60); m++) {
+      series[m] += (Math.min(to, (m + 1) * 60) - Math.max(from, m * 60)) / 60;
+    }
+  };
+  for (const item of day.items) {
+    add(waiting, item.arrive, item.start ?? item.end);
+    if (item.start !== null) add(busy, item.start, item.end);
+  }
+  return {waiting, busy};
+}
+function capacityAt(day, pool, time) {
+  let n = 0;
+  for (const shift of day.capacity[pool]) {
+    if (shift.time > time) break;
+    n = shift.n;
+  }
+  return n;
+}
+
+/* ---------- Draw ---------- */
+function prepare(canvas, height) {
+  const ratio = window.devicePixelRatio || 1, width = canvas.clientWidth;
+  if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    canvas.style.height = height + "px";
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  return [ctx, width];
+}
+function dot(ctx, x, y, r, fill, stroke, dashed) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 2 * Math.PI);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) {
+    ctx.setLineDash(dashed ? [3, 3] : []);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+// One panel shows the general pool above the internet pool. Each pool has
+// its waiting line on the left and its agents on the right.
+function drawScene(canvas, day, time, flash) {
+  const [ctx, width] = prepare(canvas, 250);
+  const split = Math.max(260, width * 0.56), bands = [{top: 26, height: 132}, {top: 190, height: 50}];
+  const state = {waiting: 0, busy: 0, requests: 0, timely: 0, lost: 0, served: 0, wait: 0};
+  ctx.font = "600 12px system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  model.pools.forEach((name, pool) => {
+    const band = bands[pool], members = day.items.filter(item => item.pool === pool);
+    const line = members.filter(item => item.arrive <= time && time < (item.start ?? item.end));
+    const calls = members.filter(item => item.start !== null && item.start <= time && time < item.end);
+    const gone = members.filter(item => item.lost && item.end <= time && time - item.end < flash);
+    state.waiting += line.length;
+    state.busy += calls.length;
+    for (const item of members) {
+      if (!item.known || item.arrive > time) continue;
+      if (item.start !== null && item.start <= time) {
+        state.requests++; state.served++; state.wait += item.start - item.arrive;
+        state.timely += item.start - item.arrive <= 60;
+      } else if (item.lost && item.end <= time) { state.requests++; state.lost++; }
+    }
+    ctx.fillStyle = colour.muted;
+    ctx.textAlign = "left";
+    ctx.fillText(name + " line · " + line.length + " waiting", 4, band.top - 12);
+    // Waiting callers: the longest wait stands next to the agents.
+    const gap = 13, perRow = Math.max(4, Math.floor((split - 40) / gap)), rows = Math.floor(band.height / gap) - 1;
+    line.slice(0, perRow * rows).forEach((item, i) => {
+      const x = split - 30 - (i % perRow) * gap, y = band.top + 8 + Math.floor(i / perRow) * gap;
+      const waited = time - item.arrive;
+      dot(ctx, x, y, 4.5, colour[classOf(item)], waited > 60 ? colour.ink : null);
+    });
+    if (line.length > perRow * rows) {
+      ctx.fillStyle = colour.ink;
+      ctx.fillText("+" + (line.length - perRow * rows) + " more", 4, band.top + band.height - 6);
+    }
+    // Callers who have just hung up leave below the line.
+    gone.slice(-perRow).forEach((item, i) => {
+      const x = split - 30 - i * gap, y = band.top + band.height - 6;
+      ctx.globalAlpha = 1 - (time - item.end) / flash;
+      dot(ctx, x, y, 4.5, null, colour.lost);
+      ctx.strokeStyle = colour.lost;
+      ctx.beginPath();
+      ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3); ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+    // Agents: on a call, free, or away.
+    const bySeat = new Map(calls.map(item => [item.seat, item]));
+    const available = day.capacity ? capacityAt(day, pool, time) : null;
+    const present = seat => available !== null ? seat < available : day.seats[pool][seat] && day.seats[pool][seat].from <= time && time < day.seats[pool][seat].to;
+    const count = Math.max(day.seats[pool].length, available ?? 0), step = 30, across = Math.max(3, Math.floor((width - split - 10) / step));
+    ctx.fillStyle = colour.muted;
+    const on = Array.from({length: count}, (_, seat) => bySeat.has(seat) || present(seat)).filter(Boolean).length;
+    ctx.fillText(name + " agents · " + calls.length + " on calls" + (available !== null ? " · " + available + " scheduled" : " · " + on + " present"), split, band.top - 12);
+    for (let seat = 0; seat < count; seat++) {
+      const x = split + 14 + (seat % across) * step, y = band.top + 16 + Math.floor(seat / across) * step, item = bySeat.get(seat);
+      if (item) {
+        dot(ctx, x, y, 11, colour[classOf(item)]);
+        ctx.beginPath();                      // the white wedge grows as the call proceeds
+        ctx.moveTo(x, y);
+        ctx.arc(x, y, 7, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * (time - item.start) / (item.end - item.start));
+        ctx.closePath();
+        ctx.fillStyle = "rgba(255,255,255,.75)";
+        ctx.fill();
+      } else if (present(seat)) dot(ctx, x, y, 11, colour.idle, colour.regular);
+      else dot(ctx, x, y, 11, colour.off, colour.line, true);
+    }
+  });
+  ctx.strokeStyle = colour.line;
+  ctx.beginPath();
+  ctx.moveTo(0, 172); ctx.lineTo(width, 172);
+  ctx.stroke();
+  return state;
+}
+
+function drawTimeline(canvas, panels, time, top) {
+  const [ctx, width] = prepare(canvas, 64 * panels.length + 18);
+  const x = t => 34 + (width - 40) * t / END;
+  panels.forEach((panel, i) => {
+    const base = 64 * (i + 1) - 6, scale = 50 / top;
+    ctx.fillStyle = "#c9dcd3";
+    ctx.beginPath();
+    ctx.moveTo(x(0), base);
+    panel.profile.waiting.forEach((v, m) => ctx.lineTo(x(m * 60), base - Math.min(50, v * scale)));
+    ctx.lineTo(x(END), base);
+    ctx.fill();
+    ctx.strokeStyle = colour.regular;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    panel.profile.busy.forEach((v, m) => m ? ctx.lineTo(x(m * 60), base - Math.min(50, v * scale)) : ctx.moveTo(x(0), base - v * scale));
+    ctx.stroke();
+    ctx.fillStyle = colour.muted;
+    ctx.font = "11px system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(String(top), 30, base - 46);
+    ctx.fillText("0", 30, base - 2);
+    ctx.textAlign = "left";
+    ctx.fillText(panel.label, x(0) + 4, base - 50);
+  });
+  ctx.textAlign = "center";
+  ctx.fillStyle = colour.muted;
+  for (const edge of model.edges) {
+    ctx.strokeStyle = colour.line;
+    ctx.beginPath();
+    ctx.moveTo(x(edge), 4); ctx.lineTo(x(edge), 64 * panels.length);
+    ctx.stroke();
+    ctx.fillText(clock(edge), x(edge), 64 * panels.length + 10);
+  }
+  ctx.strokeStyle = colour.lost;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x(time), 2); ctx.lineTo(x(time), 64 * panels.length);
+  ctx.stroke();
+}
+
+/* ---------- Controls and animation loop ---------- */
+const view = {time: 8.5 * 3600, playing: false, panels: [], top: 10, last: 0};
+function settingsNow() {
+  return {service: el("service").value, patience: el("patience").value, order: el("order").value,
+    capacity: el("capacity").value, scale: Number(el("scale").value) || 1};
+}
+function rebuild() {
+  const date = el("date").value, mode = el("mode").value, seed = Number(el("seed").value) || 1;
+  view.panels = [];
+  if (recorded) {
+    const info = recorded[date];
+    view.panels.push({canvas: el("scene-a"), stats: "stats-a", day: recordedDay(date), label: "Bank records"});
+    el("title-a").textContent = "What the bank recorded · " + date + " · " + groupNames[info.group];
+  }
+  const source = recorded ? mode : "simulated";
+  view.panels.push({canvas: el("scene-b"), stats: "stats-b", day: modelDay(source, date, settingsNow(), seed), label: "Model"});
+  el("title-b").textContent = source === "replay"
+    ? "The model given the same requests · " + capacityNames[el("capacity").value].toLowerCase()
+    : "A simulated Sunday–Thursday · seed " + seed + " · " + capacityNames[el("capacity").value].toLowerCase();
+  for (const panel of view.panels) panel.profile = profile(panel.day);
+  const peak = Math.max(...view.panels.flatMap(p => [...p.profile.waiting, ...p.profile.busy]));
+  view.top = Math.max(10, 5 * Math.ceil(peak / 5));
+  draw();
+}
+function draw() {
+  const flash = 0.8 * Number(el("speed").value);
+  for (const panel of view.panels) {
+    const s = drawScene(panel.canvas, panel.day, view.time, flash);
+    tableRows(panel.stats, [["Waiting now", String(s.waiting)], ["On calls now", String(s.busy)],
+      ["Outcomes since midnight", String(s.requests)],
+      ["Served within 1 min", fmt(s.requests ? 100 * s.timely / s.requests : NaN, "%")],
+      ["Hung up", fmt(s.requests ? 100 * s.lost / s.requests : NaN, "%")],
+      ["Mean wait among served", fmt(s.served ? s.wait / s.served : NaN, " s")]]);
+  }
+  drawTimeline(el("timeline"), view.panels, view.time, view.top);
+  el("clock").textContent = hhmmss(view.time % DAY) + (view.time >= DAY ? " next day" : "");
+  el("seek").value = String(Math.round(view.time));
+}
+function tick(now) {
+  if (!view.playing) return;
+  view.time = Math.min(END, view.time + Math.max(0, Math.min(0.1, (now - view.last) / 1000)) * Number(el("speed").value));
+  view.last = now;
+  if (view.time >= END) setPlaying(false);
+  draw();
+  requestAnimationFrame(tick);
+}
+function setPlaying(on) {
+  view.playing = on;
+  el("play").textContent = on ? "Pause" : "Play";
+  if (on) {
+    if (view.time >= END) view.time = 0;
+    view.last = performance.now();
+    requestAnimationFrame(tick);
+  }
+}
+
+options(el("service"), ["byPeriod", "byType", "pooled", ...(recorded ? ["recorded"] : [])].map(key => [key, serviceNames[key]]));
+options(el("patience"), [["three","Three rates by time waited"],["constant","One constant rate"],["none","No abandonment"]]);
+options(el("order"), [["fifo","First come, first served"],["credit","90-second priority credit"]]);
+options(el("capacity"), Object.entries(capacityNames));
+options(el("jump"), [["", "Jump to…"], ...model.epochs.map((name, i) => [model.edges[i], name + " · " + clockRange(i)])]);
+if (recorded) {
+  const label = {fit: "fit", validation: "compare", test: "test"};
+  options(el("date"), Object.entries(recorded).map(([date, info]) =>
+    [date, date + " · " + groupNames[info.group] + " · " + label[info.split]]));
+  el("date").value = "1999-12-14";
+} else {
+  for (const id of ["panel-a", "date-field", "mode-field"]) el(id).hidden = true;
+  el("missing").hidden = false;
+}
+el("seek").max = String(END);
+for (const id of ["date", "mode", "seed", "service", "patience", "order", "capacity", "scale"]) el(id).addEventListener("change", rebuild);
+el("speed").addEventListener("change", draw);
+el("play").addEventListener("click", () => setPlaying(!view.playing));
+el("seek").addEventListener("input", () => { view.time = Number(el("seek").value); draw(); });
+el("jump").addEventListener("change", () => {
+  if (el("jump").value !== "") { view.time = Number(el("jump").value); draw(); }
+  el("jump").value = "";
+});
+el("timeline").addEventListener("click", event => {
+  const box = el("timeline").getBoundingClientRect();
+  view.time = Math.max(0, Math.min(END, END * (event.clientX - box.left - 34) / (box.width - 40)));
+  draw();
+});
+window.addEventListener("resize", draw);
+rebuild();
+</script>
+</body></html>

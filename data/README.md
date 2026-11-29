@@ -55,8 +55,48 @@ Service modelling uses individual durations from the same selection as Lecture 4
 
 ## Lecture 6 December check
 
-Extract both `November1999.txt` and `December1999.txt` from the official archive into the Git-ignored `data/raw/` directory. The [download instructions](#rebuild-and-verify) are above. Use the same request and duration selection as in Lecture 5. The November 1–14 records supply the lognormal service fit and three-rate patience fit. Compare the November arrival profiles and service durations with the corresponding December observations. This comparison uses 10 fit mornings and 22 December mornings.
+The Python notebook follows the 09:00–11:00 Sunday–Thursday case from Lecture 5. Extract both `November1999.txt` and `December1999.txt` into `data/raw/` using the [download instructions](#rebuild-and-verify). The notebook uses 10 early-November mornings for the service and patience fits and 22 December mornings for the final queue check.
 
 For the queue check and staffing experiment, draw from the 22 December mornings and replay all their recorded request times to the second. The 6,769 December requests supply arrival times. The 6,757 with known outcomes supply the observed outcome summaries and select the comparable simulated outcomes. Calculate each outcome per morning, then average across mornings. A request whose outcome is unknown still uses its recorded time in the simulation.
 
+The date-by-date check uses nine agents and their recorded work at 09:00. Replay each of the 22 mornings 40 times with fresh service and patience draws. Compare its mean simulated share served within a minute with the share recorded on that date.
+
 For the 09:00 check, use recorded service intervals and agent identifiers locally to count each agent once. For each agent already busy at 09:00, the simulator delays their first availability until the latest end of their calls in progress. The data reader returns remaining service times and activity counts. A separate check counts callers who had joined before 09:00 and were still waiting just after 09:00. The staffing experiment holds one common queue and compares starting with all agents free with starting with the recorded calls already in progress. The log shows how many agents were busy at the same time. An availability roster would also include idle agents.
+
+Compare eight, nine and ten agents using matched arrivals, service draws and patience draws. Start all three queues with agents free so eight can be compared on every date. The comparison of nine and ten also runs with the recorded work at 09:00. The service-time sensitivity multiplies each sampled service duration by the ratio of the December and November means for the same selection of services. December informs that sensitivity. The original November-fitted scenario supplies the held-out check.
+
+### Full-day dashboards
+
+| 1999 dates | Use | Sun–Thu | Fridays | Saturdays |
+| --- | --- | ---: | ---: | ---: |
+| 1–14 November | Fit every input parameter and construct the reference staffing profiles | 10 | 2 | 2 |
+| 15–30 November | Compare alternative assumptions with the fitted parameters | 12 | 2 | 2 |
+| 1–31 December | Test a selected model on later records | 22 | 5 | 4 |
+
+Lecture 1 estimated one exploratory rate from all 30 November days of phone-menu entries. The split above began with the Lecture 2 comparisons. The full-day dashboards use requests for an agent, from queue entry or direct service. Each request belongs to the calendar date and period when it reached that stage. Calls that cross midnight can finish on the following date.
+
+The seven Lecture 2 periods begin at 00:00, 07:00, 08:00, 09:00, 11:00, 17:00 and 23:00. Fit one arrival rate per day type and period by dividing the number of requests by the observed time. The optional Gamma multiplier has mean one. Its variance is the positive part of (sample variance of daily counts − mean daily count) divided by the squared mean. Fit the abandonment rates across all training hours. A served caller contributes exposure up to service start. An abandonment contributes exposure and one event.
+
+Service fits use recorded durations of at least 10 seconds, assigned to the period of the request. The page compares one lognormal for all calls, one per call type, and one per period and agent pool. A group with fewer than 30 retained services takes the fit of its pool. Mean durations differ by time of day, from about two minutes in the last hour of the day to more than three in the morning peak.
+
+Internet consulting has its own agents. On the fit dates, ten agents took internet calls only and handled 97% of them. The model gives internet calls a separate pool and line. All other call types share the general agents.
+
+**Capacity.** The log has no roster. Agent activity comes from the union of each identified agent’s service intervals within a pool, including calls shorter than 10 seconds. A second timeline counts the callers waiting. While at least one caller waits, every available agent must be on a call, so the number busy at those moments measures capacity. For each day type, pool and half-hour, the builder takes the time-weighted mean number busy while a caller waits, pooled over the training dates. A half-hour with less than ten minutes of recorded waiting takes the mean of the daily peaks. A fractional level such as 7.3 keeps seven agents for the half-hour and an eighth for its first nine minutes. Two alternatives are kept for comparison. The spare variant keeps that level while callers wait and, for the rest of the half-hour, uses the 95th percentile of the busy count, averaged over training dates. The peak variant uses the median daily peak.
+
+**Model fit.** The page scores the arrival generator against later counts and their variation. To check the queue, it replays the recorded request times, types and priorities of both months with 12 sets of patience and service draws. One replay gives each served caller the recorded call length, which isolates capacity, patience and the queue rule. The others draw call lengths from a November fit. Callers who abandoned have no recorded length and take a draw from the fit by period. Requests carry over across period and date boundaries, and the replay starts empty on 1 November. Outcome shares pool known requests, and mean served wait weights each served request equally. The period error is the mean absolute gap in the share served within a minute over the seven periods, weighted by requests with known outcomes. The notebook’s morning comparison gives each date equal weight. The dashboard withholds outcome summaries based on fewer than five relevant observations. [Model fit](../dashboards/lecture6.html)
+
+Among the models that forecast call lengths, the lowest period error on the Sunday–Thursday dates of 15–30 November selects the chosen model: call lengths by period and pool, three abandonment rates, first come first served, and capacity from the busy count while callers wait. The builder stops if another candidate fits those dates better by more than 0.1 points. December then tests the frozen model.
+
+**Staffing decision.** The page covers Sunday–Thursday, which has ten training dates. A simulated day starts empty at midnight, draws continuous arrival times, joint call-type and priority marks, service durations and patience from the early-November fit, and follows every caller to an outcome. A plan adds or removes general agents by period. An agent on a call when capacity falls finishes that call. Every option runs on the same simulated days. [Staffing decision](../dashboards/lecture6_simulation.html)
+
+The page separates three sources of uncertainty.
+
+- **Simulation.** The Monte Carlo interval is the mean paired difference ± 1.96 standard errors across simulated days.
+- **Estimation.** The builder draws ten training dates with replacement 200 times, refits arrivals, call lengths, patience and capacity each time, and simulates 60 days per refit with the same random numbers. The interval spans the 2.5th to 97.5th percentile of the refits.
+- **Model.** Four scenarios cross two capacity estimates, with and without spare agents, with two call lengths, the November fit and the same lengths multiplied by the ratio of the December and early-November mean durations on working days. No probability attaches to a scenario.
+
+The decision rules read the required staffing from simulations that shift the general agents by −2 to +4 in every staffed period. The paired experiment at the bottom runs any mix of changes directly.
+
+**Queue viewer.** The viewer animates one day: the waiting lines, the agents on calls and the callers who hang up, with a timeline of both through the day. From the repository alone it shows simulated Sunday–Thursday days. The builder also writes `data/private/lecture6_days.js`, which holds each request’s time, type, priority, wait, outcome and call length for both months. Agent names are replaced by seat numbers that restart on every date. That file has one row per call, so it stays in the Git-ignored private folder and must never be committed or shared. With it, the viewer replays any recorded date beside the model given the same requests. In the records an agent counts as present from the first call of the day to the end of the last. [Queue viewer](../dashboards/lecture6_queue.html)
+
+Open any of the HTML files locally in a browser. The embedded data contain aggregate measurements and fitted parameters. To rebuild the pages, install Node.js 18 or newer and run `python3 data/build_lecture6_dashboard.py` with Python 3.10 or newer and the two original months in `data/raw/`. The build takes about 80 seconds. It first runs the hand-traced checks of the queue engine in `data/test_lecture6_queue.cjs`, then passes the event times to the browser’s queue algorithm through a local process and embeds its aggregate results in the fit and decision pages.
