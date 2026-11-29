@@ -64,7 +64,16 @@ figcaption,.note { margin-top:.65rem; }
 footer { margin-top:1rem; }
 .answer { border-left:4px solid var(--teal); }
 .answer ol { margin:.4rem 0 .6rem; padding-left:1.3rem; max-width:100ch; }
+.steps { margin:.5rem 0 .9rem; padding-left:1.2rem; max-width:100ch; }
+.steps li+li { margin-top:.35rem; }
 .answer li+li { margin-top:.5rem; }
+.badge { display:inline-block; font-size:.78rem; font-weight:650; letter-spacing:.02em; padding:.12rem .5rem; border-radius:999px; white-space:nowrap; }
+.badge.data { background:#17313a; color:white; }
+.badge.sim { background:#fbeee3; color:#7a3f0c; border:1px dashed #a95913; }
+.source-data { border-left:4px solid #17313a; }
+.source-sim { border-left:4px dashed #a95913; }
+.sources { list-style:none; padding:0; margin:.3rem 0 0; }
+.sources li { margin:.45rem 0; max-width:100ch; }
 .selectors.plan { grid-template-columns:repeat(6,minmax(0,1fr)); }
 thead th[colspan] { text-align:center; }
 tfoot th,tfoot td { font-weight:650; border-top:2px solid var(--line); border-bottom:0; }
@@ -121,12 +130,19 @@ code { font-size:.9em; }
 <p class="muted" id="scope" aria-live="polite"></p>
 </section>
 <section class="panel">
-  <h2>Does the replay match the records?</h2>
-  <p>Each row replays every recorded request of those dates through the simulated queue. The first replay gives each served caller the call length the bank recorded, so it tests capacity, patience and the queue rule. The second draws call lengths from the November fit, as a forecast must. The fit dates show how the model does on the days that supplied its inputs.</p>
+  <h2>Does the model reproduce what the bank recorded?</h2>
+  <p>Take the real callers of each date, with their recorded arrival times, call types and priorities. Send them through the model’s queue and compare the share served within a minute with the bank’s records.</p>
+  <ul class="steps">
+    <li><strong>Recorded call lengths.</strong> Each caller keeps the call length from the log. Only the number of agents, the patience and the queue order come from the model. A gap here means one of those three is wrong.</li>
+    <li><strong>Fitted call lengths.</strong> Call lengths are drawn from the 1–14 November fit, as in a real forecast. The staffing decision uses this version.</li>
+    <li><strong>Rows.</strong> 1–14 November supplied the inputs. 15–30 November chose between model versions. December was held back as the final check, so its row is the fair test.</li>
+    <li><strong>Columns.</strong> Gap: model minus records over the whole day. Period error: the typical gap within the seven periods of the day, so errors that cancel over the day still count.</li>
+  </ul>
   <div class="table-wrap"><table><thead>
-    <tr><th scope="col" rowspan="2">Dates</th><th scope="col" rowspan="2">Observed<br>served within 1 min</th><th scope="colgroup" colspan="3">Replay with recorded call lengths</th><th scope="colgroup" colspan="3">Replay with fitted call lengths</th></tr>
+    <tr><th scope="col" rowspan="2">Dates</th><th scope="col" rowspan="2">Recorded<br>served within 1 min</th><th scope="colgroup" colspan="3">Model, recorded call lengths</th><th scope="colgroup" colspan="3">Model, fitted call lengths (forecast)</th></tr>
     <tr><th scope="col">Served within 1 min</th><th scope="col">Gap</th><th scope="col">Period error</th><th scope="col">Served within 1 min</th><th scope="col">Gap</th><th scope="col">Period error</th></tr>
   </thead><tbody id="verdict"></tbody></table></div>
+  <p class="note" id="verdict-why" hidden></p>
   <p class="muted note" id="verdict-note"></p>
 </section>
 <div class="layout">
@@ -327,13 +343,28 @@ function render() {
   tableRows("verdict", Object.keys(partNames).map(p => {
     const given = score(replayKey(choice, "recorded"), p, choice.group);
     const forecast = score(replayKey(choice, fitted), p, choice.group);
-    return [partNames[p] + " · " + report.periods[p][choice.group].n + " dates", fmt(given.observed[0], "%"),
+    const role = {fit: "fit", validation: "compare", test: "final check"}[p];
+    return [partNames[p] + " · " + role + " · " + report.periods[p][choice.group].n + " dates", fmt(given.observed[0], "%"),
       fmt(given.replay[0], "%"), fmt(given.gap, " pp", true), fmt(given.error, " pp"),
       fmt(forecast.replay[0], "%"), fmt(forecast.gap, " pp", true), fmt(forecast.error, " pp")];
   }));
-  el("verdict-note").textContent = "Fitted call lengths: " + serviceNames[fitted].toLowerCase()
-    + ". Agents available: " + capacityNames[choice.capacity].toLowerCase() + ". The gap is replay minus observed over the whole day."
-    + " The period error averages the absolute gaps of the seven periods, weighted by their requests.";
+  // When the forecast beats the replay with real call lengths in December, say why:
+  // December calls ran longer than the fit, and that error offsets the capacity error.
+  const given = score(replayKey(choice, "recorded"), "test", choice.group);
+  const forecast = score(replayKey(choice, fitted), "test", choice.group);
+  const meanCall = p => report.periods[p][choice.group].epochs[whole].service?.observed[0];
+  const longer = 100 * (meanCall("test") / meanCall("fit") - 1);
+  const cancel = Math.abs(forecast.gap) < Math.abs(given.gap) && given.gap < 0 && forecast.gap > given.gap && longer >= 3;
+  el("verdict-why").hidden = !cancel;
+  if (cancel) el("verdict-why").textContent = "Why is the forecast closer in December than the replay with real call lengths? "
+    + "December calls averaged " + fmt(meanCall("test"), " s") + ", " + fmt(longer, "%", false, 0) + " longer than on 1–14 November. "
+    + "With the real call lengths the model serves " + fmt(-given.gap, " points") + " too few callers within a minute: "
+    + "that is the error of the agents, patience and queue order. The forecast draws the shorter November call lengths, "
+    + "which pushes it " + fmt(forecast.gap - given.gap, " points") + " the other way. The two errors largely cancel, "
+    + "so its small December gap is partly luck. The staffing decision therefore also runs a scenario with longer calls.";
+  el("verdict-note").textContent = "Settings shown: fitted call lengths " + serviceNames[fitted].toLowerCase()
+    + "; agents available " + capacityNames[choice.capacity].toLowerCase()
+    + ". Period error: the absolute gaps of the seven periods, averaged with weights equal to their callers.";
 
   el("detail-title").textContent = i === whole ? "Fit over the whole day" : model.epochs[i] + " · " + clockRange(i);
   el("counts").textContent = selected.requests.toLocaleString() + " agent requests · "

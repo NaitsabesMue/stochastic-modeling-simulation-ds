@@ -25,12 +25,19 @@
 <p class="muted" id="scope" aria-live="polite"></p>
 </section>
 <section class="panel">
-  <h2>Does the replay match the records?</h2>
-  <p>Each row replays every recorded request of those dates through the simulated queue. The first replay gives each served caller the call length the bank recorded, so it tests capacity, patience and the queue rule. The second draws call lengths from the November fit, as a forecast must. The fit dates show how the model does on the days that supplied its inputs.</p>
+  <h2>Does the model reproduce what the bank recorded?</h2>
+  <p>Take the real callers of each date, with their recorded arrival times, call types and priorities. Send them through the model’s queue and compare the share served within a minute with the bank’s records.</p>
+  <ul class="steps">
+    <li><strong>Recorded call lengths.</strong> Each caller keeps the call length from the log. Only the number of agents, the patience and the queue order come from the model. A gap here means one of those three is wrong.</li>
+    <li><strong>Fitted call lengths.</strong> Call lengths are drawn from the 1–14 November fit, as in a real forecast. The staffing decision uses this version.</li>
+    <li><strong>Rows.</strong> 1–14 November supplied the inputs. 15–30 November chose between model versions. December was held back as the final check, so its row is the fair test.</li>
+    <li><strong>Columns.</strong> Gap: model minus records over the whole day. Period error: the typical gap within the seven periods of the day, so errors that cancel over the day still count.</li>
+  </ul>
   <div class="table-wrap"><table><thead>
-    <tr><th scope="col" rowspan="2">Dates</th><th scope="col" rowspan="2">Observed<br>served within 1 min</th><th scope="colgroup" colspan="3">Replay with recorded call lengths</th><th scope="colgroup" colspan="3">Replay with fitted call lengths</th></tr>
+    <tr><th scope="col" rowspan="2">Dates</th><th scope="col" rowspan="2">Recorded<br>served within 1 min</th><th scope="colgroup" colspan="3">Model, recorded call lengths</th><th scope="colgroup" colspan="3">Model, fitted call lengths (forecast)</th></tr>
     <tr><th scope="col">Served within 1 min</th><th scope="col">Gap</th><th scope="col">Period error</th><th scope="col">Served within 1 min</th><th scope="col">Gap</th><th scope="col">Period error</th></tr>
   </thead><tbody id="verdict"></tbody></table></div>
+  <p class="note" id="verdict-why" hidden></p>
   <p class="muted note" id="verdict-note"></p>
 </section>
 <div class="layout">

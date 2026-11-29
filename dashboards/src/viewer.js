@@ -136,7 +136,7 @@ function drawScene(canvas, day, time, flash) {
     }
     ctx.fillStyle = colour.muted;
     ctx.textAlign = "left";
-    ctx.fillText(name + " line · " + line.length + " waiting", 4, band.top - 12);
+    ctx.fillText((pool === 0 ? "Banking calls" : "Internet calls") + " · " + line.length + " waiting", 4, band.top - 12);
     // Waiting callers: the longest wait stands next to the agents.
     const gap = 13, perRow = Math.max(4, Math.floor((split - 40) / gap)), rows = Math.floor(band.height / gap) - 1;
     line.slice(0, perRow * rows).forEach((item, i) => {
@@ -239,14 +239,25 @@ function rebuild() {
   view.panels = [];
   if (recorded) {
     const info = recorded[date];
-    view.panels.push({canvas: el("scene-a"), stats: "stats-a", day: recordedDay(date), label: "Bank records"});
-    el("title-a").textContent = "What the bank recorded · " + date + " · " + groupNames[info.group];
+    view.panels.push({canvas: el("scene-a"), stats: "stats-a", day: recordedDay(date), label: "Bank records (historical)"});
+    el("title-a").textContent = "What the bank recorded on " + date + " · " + groupNames[info.group];
+    el("source-a-text").textContent = "Upper panel: the bank’s log for " + date + ". Every arrival, wait, call length, hang-up and agent is as recorded.";
   }
   const source = recorded ? mode : "simulated";
-  view.panels.push({canvas: el("scene-b"), stats: "stats-b", day: modelDay(source, date, settingsNow(), seed), label: "Model"});
+  const agents = capacityNames[el("capacity").value].toLowerCase();
+  view.panels.push({canvas: el("scene-b"), stats: "stats-b", day: modelDay(source, date, settingsNow(), seed),
+    label: source === "replay" ? "Model, recorded callers (simulated)" : "Model, simulated day"});
   el("title-b").textContent = source === "replay"
-    ? "The model given the same requests · " + capacityNames[el("capacity").value].toLowerCase()
-    : "A simulated Sunday–Thursday · seed " + seed + " · " + capacityNames[el("capacity").value].toLowerCase();
+    ? "The model given the callers of " + date
+    : "A simulated Sunday–Thursday · seed " + seed;
+  const drawn = el("service").value === "recorded" ? "Patience is drawn at random; call lengths are as recorded."
+    : "Call lengths and patience are drawn at random.";
+  el("source-b-text").textContent = (recorded ? "Lower panel: " : "")
+    + (source === "replay"
+      ? "the callers of " + date + " enter the model at their recorded times, with their recorded call types and priorities. "
+        + "The number of agents comes from the model (" + agents + "). " + drawn + " Every wait and hang-up is simulated."
+      : "a whole day drawn from the model fitted on 1–14 November. Arrivals, call types, call lengths, patience and agents ("
+        + agents + ") are all simulated. It corresponds to no recorded date.");
   for (const panel of view.panels) panel.profile = profile(panel.day);
   const peak = Math.max(...view.panels.flatMap(p => [...p.profile.waiting, ...p.profile.busy]));
   view.top = Math.max(10, 5 * Math.ceil(peak / 5));
@@ -295,7 +306,7 @@ if (recorded) {
     [date, date + " · " + groupNames[info.group] + " · " + label[info.split]]));
   el("date").value = "1999-12-14";
 } else {
-  for (const id of ["panel-a", "date-field", "mode-field"]) el(id).hidden = true;
+  for (const id of ["panel-a", "date-field", "mode-field", "source-a"]) el(id).hidden = true;
   el("missing").hidden = false;
 }
 el("seek").max = String(END);

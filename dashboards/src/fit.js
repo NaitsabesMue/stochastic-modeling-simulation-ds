@@ -43,13 +43,28 @@ function render() {
   tableRows("verdict", Object.keys(partNames).map(p => {
     const given = score(replayKey(choice, "recorded"), p, choice.group);
     const forecast = score(replayKey(choice, fitted), p, choice.group);
-    return [partNames[p] + " · " + report.periods[p][choice.group].n + " dates", fmt(given.observed[0], "%"),
+    const role = {fit: "fit", validation: "compare", test: "final check"}[p];
+    return [partNames[p] + " · " + role + " · " + report.periods[p][choice.group].n + " dates", fmt(given.observed[0], "%"),
       fmt(given.replay[0], "%"), fmt(given.gap, " pp", true), fmt(given.error, " pp"),
       fmt(forecast.replay[0], "%"), fmt(forecast.gap, " pp", true), fmt(forecast.error, " pp")];
   }));
-  el("verdict-note").textContent = "Fitted call lengths: " + serviceNames[fitted].toLowerCase()
-    + ". Agents available: " + capacityNames[choice.capacity].toLowerCase() + ". The gap is replay minus observed over the whole day."
-    + " The period error averages the absolute gaps of the seven periods, weighted by their requests.";
+  // When the forecast beats the replay with real call lengths in December, say why:
+  // December calls ran longer than the fit, and that error offsets the capacity error.
+  const given = score(replayKey(choice, "recorded"), "test", choice.group);
+  const forecast = score(replayKey(choice, fitted), "test", choice.group);
+  const meanCall = p => report.periods[p][choice.group].epochs[whole].service?.observed[0];
+  const longer = 100 * (meanCall("test") / meanCall("fit") - 1);
+  const cancel = Math.abs(forecast.gap) < Math.abs(given.gap) && given.gap < 0 && forecast.gap > given.gap && longer >= 3;
+  el("verdict-why").hidden = !cancel;
+  if (cancel) el("verdict-why").textContent = "Why is the forecast closer in December than the replay with real call lengths? "
+    + "December calls averaged " + fmt(meanCall("test"), " s") + ", " + fmt(longer, "%", false, 0) + " longer than on 1–14 November. "
+    + "With the real call lengths the model serves " + fmt(-given.gap, " points") + " too few callers within a minute: "
+    + "that is the error of the agents, patience and queue order. The forecast draws the shorter November call lengths, "
+    + "which pushes it " + fmt(forecast.gap - given.gap, " points") + " the other way. The two errors largely cancel, "
+    + "so its small December gap is partly luck. The staffing decision therefore also runs a scenario with longer calls.";
+  el("verdict-note").textContent = "Settings shown: fitted call lengths " + serviceNames[fitted].toLowerCase()
+    + "; agents available " + capacityNames[choice.capacity].toLowerCase()
+    + ". Period error: the absolute gaps of the seven periods, averaged with weights equal to their callers.";
 
   el("detail-title").textContent = i === whole ? "Fit over the whole day" : model.epochs[i] + " · " + clockRange(i);
   el("counts").textContent = selected.requests.toLocaleString() + " agent requests · "

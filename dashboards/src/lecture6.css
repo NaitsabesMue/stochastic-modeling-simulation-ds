@@ -61,7 +61,16 @@ figcaption,.note { margin-top:.65rem; }
 footer { margin-top:1rem; }
 .answer { border-left:4px solid var(--teal); }
 .answer ol { margin:.4rem 0 .6rem; padding-left:1.3rem; max-width:100ch; }
+.steps { margin:.5rem 0 .9rem; padding-left:1.2rem; max-width:100ch; }
+.steps li+li { margin-top:.35rem; }
 .answer li+li { margin-top:.5rem; }
+.badge { display:inline-block; font-size:.78rem; font-weight:650; letter-spacing:.02em; padding:.12rem .5rem; border-radius:999px; white-space:nowrap; }
+.badge.data { background:#17313a; color:white; }
+.badge.sim { background:#fbeee3; color:#7a3f0c; border:1px dashed #a95913; }
+.source-data { border-left:4px solid #17313a; }
+.source-sim { border-left:4px dashed #a95913; }
+.sources { list-style:none; padding:0; margin:.3rem 0 0; }
+.sources li { margin:.45rem 0; max-width:100ch; }
 .selectors.plan { grid-template-columns:repeat(6,minmax(0,1fr)); }
 thead th[colspan] { text-align:center; }
 tfoot th,tfoot td { font-weight:650; border-top:2px solid var(--line); border-bottom:0; }

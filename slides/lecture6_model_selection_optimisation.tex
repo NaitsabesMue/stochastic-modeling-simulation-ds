@@ -31,484 +31,132 @@
   \titlepage
 \end{frame}
 
-\begin{frame}{What changed when callers could hang up?}
+\begin{frame}{The answer in one slide}
   \small
-  In Week 5 the three simulations shared the same arrivals, service
-  draws, and nine agents. Each row averages the 09:00--11:00 results
-  by morning.
-
-  \vspace{0.6em}
-  \centering
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}lrrr@{}}
-    \toprule
-    & Abandoned & Served $\le 60$ s & Mean served wait\\
-    \midrule
-    No abandonment & 0.0\% & 46.3\% & 248.9 s\\
-    One patience rate & 9.8\% & 69.5\% & 36.6 s\\
-    Three patience rates & 10.2\% & 70.6\% & 35.6 s\\
-    Observed, 1--14 Nov. & 17.4\% & 52.0\% & 71.5 s\\
-    \bottomrule
-  \end{tabular}
-
-  \vspace{0.55em}
-  \raggedright
-  Both shares use all requests with a known outcome.
-
-  \vspace{0.4em}
-  Adding abandonment brings the simulated mean wait closer to the
-  observed mean. With three patience rates, the model gives
-  \textbf{about half the observed wait} among served callers
-  (35.6 s versus 71.5 s).
-\end{frame}
-
-\begin{frame}{Which dates did we use to fit the model?}
-  \small
-  \begin{tabular}{@{}ll@{}}
-    \toprule
-    1999 records & How we use them\\
-    \midrule
-    1--14 November & Fit the parameters.\\
-    15--30 November & Compare model assumptions on new days.\\
-    1--31 December & Test the chosen model with the November fits.\\
-    \bottomrule
-  \end{tabular}
-
-  \vspace{0.85em}
-  \begin{block}{Model fit}
-    \texttt{dashboards/lecture6.html}\\
-    Replay the later records through the fitted queue. Compare the
-    seven periods of the day for regular working days, Fridays and
-    Saturdays.
-  \end{block}
-\end{frame}
-
-\begin{frame}{Where did the Week 5 model still miss?}
-  \begin{block}{Mean wait among served callers, 1--14 November}
-    With exact arrivals and abandonment, the nine-agent simulation
-    gave 42.7 seconds. The recorded mean was 71.5 seconds.
+  \begin{block}{Keep the roster. Pilot one more agent, 09:00--11:00.}
+    About 22 fewer abandoned calls a day, plausibly 19 to 26.
   \end{block}
 
-  \vspace{0.5em}
+  \vspace{0.2em}
   \begin{itemize}
-    \item At 09:00, three to eight agents were already on calls.
-      On four of ten mornings, callers were already waiting.
-    \item Among callers who queued for regular banking and were served,
-      the median wait was 190.5 seconds at priority 1 and 136 seconds
-      at priority 2 on later November mornings.
+    \setlength{\itemsep}{0.35em}
+    \item \textbf{Where to add:} the morning peak gives the most per
+      agent-hour under every assumption we tested.
+    \item \textbf{Cutting staff:} each agent-hour saved costs 6 to 13
+      abandoned callers, in every period.
+    \item \textbf{What the data cannot settle:} the optimal roster. That
+      needs a service target or a cost per agent-hour from the bank,
+      and the log never recorded who was on duty.
+    \item \textbf{How we know:} a queue model fitted on early November,
+      chosen on later November and tested on December, which it had not
+      seen.
   \end{itemize}
+
+  \vspace{0.2em}
+  \footnotesize Sunday--Thursday, AnonymousBank call log, Nov.--Dec.\ 1999.
+\end{frame}
+
+\begin{frame}{Can we trust the model?}
+  \small
+  The model sends each recorded caller through a simulated queue.
+  Agents per half-hour are estimated from moments when callers waited,
+  because then every agent on duty was busy.
 
   \vspace{0.4em}
-  Today we check the model on December mornings and ask whether the
-  evidence supports a staffing increase, a cut, or keeping the roster.
-\end{frame}
-
-\begin{frame}{From call records to a staffing choice}
   \centering
-  \begin{tikzpicture}[
-    workflowbox/.style={draw=AMU_dk2,rounded corners,fill=AMU_dk2!6,
-      minimum height=0.75cm,minimum width=1.72cm,align=center,font=\small},
-    node distance=0.35cm,>=Stealth]
-    \node[workflowbox] (observe) {Observe};
-    \node[workflowbox,right=of observe] (model) {Model};
-    \node[workflowbox,right=of model] (simulate) {Simulate};
-    \node[workflowbox,right=of simulate,fill=AMU_lt2] (validate) {Validate};
-    \node[workflowbox,right=of validate,fill=AMU_lt2] (decide) {Decide};
-    \draw[->,thick] (observe) -- (model);
-    \draw[->,thick] (model) -- (simulate);
-    \draw[->,thick] (simulate) -- (validate);
-    \draw[->,thick] (validate) -- (decide);
-    \draw[->,thick] (validate.south) -- ++(0,-0.48) -| (model.south);
-    \node[below,font=\footnotesize] at ([yshift=-0.48cm]simulate.south)
-      {Revise assumptions when the model misses};
-  \end{tikzpicture}
-
-  \vspace{1em}
-  \raggedright
-  We started with an arrival count and a Poisson model. We then added
-  a queue, estimated service times and patience, and measured simulation
-  error. Today we check those pieces together before using the model to
-  compare staffing.
-\end{frame}
-
-\begin{frame}{What changed in the December inputs?}
-  \small
-  \centering
-  \begin{tabular}{@{}lrr@{}}
+  \begin{tabular}{@{}llrr@{}}
     \toprule
-    Input summary & 1--14 November & December\\
+    Served within a minute & Role & Recorded & Model\\
     \midrule
-    Mean requests per morning & 311.5 & 307.7\\
-    SD of requests across mornings & 40.0 & 31.6\\
-    Requests in busiest minute, mean & 8.70 & 8.50\\
-    Mean recorded service duration & 205.7 s & 234.3 s\\
+    1--14 November & fit the inputs & 63.0\% & 51.9\%\\
+    15--30 November & choose the model & 55.5\% & 57.0\%\\
+    December & final check & 53.3\% & 52.7\%\\
     \bottomrule
   \end{tabular}
 
-  \vspace{0.65em}
-  \raggedright
-  Use individual durations of at least 10 seconds for services that
-  start from 09:00 to before 11:00. For bursts, take the busiest 60-second
-  window in each morning, then average.
-
   \vspace{0.5em}
-  \textbf{Discuss.} What would a longer service duration do to the line at the
-  same staffing level?
-\end{frame}
-
-\begin{frame}{What happens to a request in the model?}
-  \centering
-  \begin{tikzpicture}[
-    box/.style={draw=AMU_dk2,rounded corners,fill=AMU_dk2!6,
-      align=center,text width=2.75cm,minimum height=0.8cm,font=\small},
-    >=Stealth]
-    \node[box] (request) at (-3.45,0) {Request arrives};
-    \node[box] (queue) at (0,0) {When can an agent first help?};
-    \node[box,fill=AMU_lt2] (service) at (3.45,0.78) {Start service};
-    \node[box] (leave) at (3.45,-0.78) {Leave the queue};
-    \draw[->,thick] (request) -- (queue);
-    \draw[->,thick] (queue.east) -- (service.west);
-    \draw[->,thick] (queue.east) -- (leave.west);
-  \end{tikzpicture}
-
-  \vspace{0.75em}
   \raggedright
-  Work through requests in arrival order. If the agent becomes available
-  by the caller's patience deadline, schedule the service. The service
-  duration sets when that agent is free again.
-\end{frame}
-
-\begin{frame}{Who is free at 09:00?}
+  Two caveats:
   \begin{itemize}
-    \setlength{\itemsep}{0.55em}
-    \item On December mornings, two to nine agents were already on calls
-      at 09:00. If a call ends at 09:00:30, its agent first becomes
-      available 30 seconds into the simulation.
-    \item Start once with every agent free and once with those calls
-      already in progress. An added agent starts free in both versions.
-    \item There were callers already waiting on 12 of 22 mornings.
-      Both versions start with an empty waiting line.
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Check the queue on recorded December demand}
-  \begin{enumerate}
-    \setlength{\itemsep}{0.6em}
-    \item Draw one of 22 December mornings at random, with replacement.
-      Replay its recorded request times.
-    \item Draw service times from the pooled lognormal fit and patience
-      from the three-rate fit, both from November.
-    \item Calculate the outcomes for that morning. Repeat 600 times and
-      average the morning summaries.
-  \end{enumerate}
-
-  \vspace{0.5em}
-  Use the same date and random inputs for both starting conditions.
-  Compare with the outcomes from the 22 observed mornings. This checks
-  the queue given the same source of demand.
-\end{frame}
-
-\begin{frame}{Where does the nine-agent queue miss?}
-  \small
-  \centering
-  \begin{tabular}{@{}lrrr@{}}
-    \toprule
-    December & Abandoned & Within 60 s & Mean served wait\\
-    \midrule
-    Observed & 21.9\% & 39.8\% & 116.3 s\\
-    Free at 09:00 & 11.2\% & 67.5\% & 39.7 s\\
-    Work in progress & 11.4\% & 66.8\% & 40.7 s\\
-    \bottomrule
-  \end{tabular}
-
-  \vspace{0.65em}
-  \raggedright
-  The mean served wait includes zero waits. Abandonment and service
-  within 60 seconds use all requests with a known outcome.
-
-  \vspace{0.55em}
-  Including the work in progress changes little. The model still has
-  roughly 27 more percentage points served within a minute.
-\end{frame}
-
-\begin{frame}{Does the gap persist across mornings?}
-  \begin{columns}[c,onlytextwidth]
-    \column{0.55\textwidth}
-    \centering
-    \begin{tikzpicture}[x=0.045cm,y=0.045cm,font=\footnotesize]
-      \draw[->] (0,0) -- (104,0);
-      \draw[->] (0,0) -- (0,104);
-      \draw[dashed,gray,thick] (0,0) -- (100,100);
-      \foreach \tick in {0,25,50,75,100}{
-        \draw (\tick,0) -- ++(0,-2) node[below]{\tick};
-        \draw (0,\tick) -- ++(-2,0) node[left]{\tick};
-      }
-      \node[font=\small] at (50,-17) {Observed (\%)};
-      \node[font=\small] at (50,112) {Simulated (\%)};
-      \foreach \obs/\replayed in {
-        11.1/59.8,20.2/73.3,37.1/73.3,59.3/77.4,61.9/84.6,
-        28.9/88.1,21.8/73.1,17.0/45.9,29.3/56.1,6.1/60.1,
-        24.0/71.1,26.3/61.4,79.7/86.1,51.5/72.1,25.6/73.7,
-        24.6/72.9,57.9/61.3,66.6/56.3,56.7/61.2,90.7/76.0,
-        37.7/51.7,42.5/56.5}{
-        \fill[AMU_dk2] (\obs,\replayed) circle[radius=1.45pt];
-      }
-    \end{tikzpicture}
-    \column{0.42\textwidth}
-    \small
-    Each dot compares the share served within a minute on one
-    December morning with the mean of 40 replays. The replays use
-    nine agents and the calls already in progress at 09:00.
-
-    \vspace{0.6em}
-    The model is above the line of equal shares on \textbf{20 of
-    22 mornings}.
-
-    \vspace{0.6em}
-    On 14 December, the log gives 6.1\%. The model gives 60.1\%.
-  \end{columns}
-\end{frame}
-
-\begin{frame}{What does the log tell us about staffing?}
-  \begin{itemize}
-    \setlength{\itemsep}{0.55em}
-    \item The daily peak ranges from 8 to 13 agents on calls at once.
-      It exceeds nine on 19 of 22 December mornings.
-    \item A peak gives a lower bound on the number available. The
-      roster would show when agents were available, including those
-      who were idle.
-    \item We also saw longer services and differences in waiting by
-      recorded priority. Our model uses the November durations and one line
-      in arrival order.
+    \item The December match is partly luck. Calls ran 10\% longer than
+      in early November. With the real call lengths the model is
+      5.8 points too low.
+    \item Whether idle agents sat ready is unknown. Counting them fits
+      early November and is 11 points too high in December.
   \end{itemize}
 
-  \vspace{0.55em}
-  We can compare staffing levels around nine in the model. To test a
-  change at the bank, we first need its actual staffing by time of day.
+  \vspace{0.3em}
+  \textbf{Verdict:} good enough to rank options and size their effects,
+  not to promise a service level.
 \end{frame}
 
-\begin{frame}{What changes if we remove or add one agent?}
+\begin{frame}{One more agent: how much, and how sure?}
   \small
+  One extra general agent in one period, every Sunday--Thursday.
+
+  \vspace{0.4em}
   \centering
-  \begin{tabular}{@{}lrrr@{}}
-    \toprule
-    Staffing & Abandoned & Within 60 s & Mean served wait\\
-    \midrule
-    8 agents & 16.4\% & 53.5\% & 64.2 s\\
-    9 agents & 11.2\% & 67.5\% & 39.7 s\\
-    10 agents & 7.2\% & 79.2\% & 23.8 s\\
-    \bottomrule
-  \end{tabular}
-
-  \vspace{0.65em}
-  \raggedright
-  Use the same 600 simulated mornings for all three options. Keep the
-  requests, service draws and patience draws fixed within each comparison.
-
-  \vspace{0.5em}
-  Start with all agents free so eight agents can be tested on every
-  morning. Some mornings already had nine agents on calls at 09:00.
-\end{frame}
-
-\begin{frame}{How precise are these simulated effects?}
-  \small
-  For each simulated morning, subtract the nine-agent share served
-  within a minute from the share under the alternative.
-
-  \vspace{0.55em}
-  \centering
-  \begin{tabular}{@{}lrr@{}}
-    \toprule
-    Compared with 9 agents & Mean change & 95\% Monte Carlo interval\\
-    \midrule
-    Remove one & $-14.04$ pp & $[-14.45,-13.64]$ pp\\
-    Add one & $+11.67$ pp & $[11.24,12.09]$ pp\\
-    \bottomrule
-  \end{tabular}
-
-  \vspace{0.55em}
-  \raggedright
-  Use the mean difference $\pm\,1.96$ times its standard error.
-  The standard error is the SD of the 600 differences divided by
-  $\sqrt{600}$.
-
-  \vspace{0.45em}
-  The intervals describe simulation error under fixed assumptions.
-  In the log, the standard deviation across December mornings was
-  22.7 percentage points for the share served within a minute.
-\end{frame}
-
-\begin{frame}{What if service times are longer?}
-  \small
-  Scale the November service draws by $234.3/205.7 \approx 1.14$,
-  using the recorded December and November means. Keep the arrivals
-  and patience draws fixed. A revised fit needs a fresh validation
-  period.
-
-  \vspace{0.6em}
-  \centering
-  \begin{tabular}{@{}lrrr@{}}
-    \toprule
-    Share served within a minute & 8 agents & 9 agents & 10 agents\\
-    \midrule
-    November fit & 53.5\% & 67.5\% & 79.2\%\\
-    Longer services & 38.9\% & 52.8\% & 65.6\%\\
-    \bottomrule
-  \end{tabular}
-
-  \vspace{0.6em}
-  \raggedright
-  At nine agents, the gap to the observed 39.8\% falls from
-  $+27.7$ to $+13.0$ points. The direction of the staffing effects
-  holds. Whether ten agents reach the 75\% benchmark depends on the
-  service-time assumption.
-\end{frame}
-
-\begin{frame}{How many agents were available?}
-  \small
-  The log has no roster. While a caller waits, every available agent
-  is on a call. The number busy at those moments measures capacity.
-
-  \vspace{0.5em}
-  \centering
-  \setlength{\tabcolsep}{4pt}
+  \setlength{\tabcolsep}{5pt}
   \begin{tabular}{@{}lrrrr@{}}
     \toprule
-    General agents & Time a caller & Mean & Mean busy while & Daily\\
-    1--14 Nov., Sun--Thu & waits & busy & a caller waits & peak\\
+    & Agent- & \multicolumn{2}{c}{Abandoned calls avoided per day} & Per\\
+    \cmidrule(lr){3-4}
+    Period & hours & Estimate & \multicolumn{1}{c}{Plausible range} & agent-hour\\
     \midrule
-    07:00--08:00 & 22\% & 1.5 & 2.2 & 2--5\\
-    08:00--09:00 & 38\% & 3.0 & 3.7 & 5--8\\
-    09:00--11:00 & 69\% & 6.4 & 7.0 & 7--10\\
-    11:00--17:00 & 59\% & 5.3 & 5.8 & 8--10\\
-    17:00--23:00 & 31\% & 2.6 & 3.4 & 5--8\\
-    23:00--24:00 & 24\% & 1.4 & 2.2 & 3--4\\
+    09:00--11:00 & 2 & 22 & \multicolumn{1}{c}{19--26} & 10.9\\
+    11:00--17:00 & 6 & 52 & \multicolumn{1}{c}{39--64} & 8.6\\
+    17:00--23:00 & 6 & 34 & \multicolumn{1}{c}{23--45} & 5.7\\
     \bottomrule
   \end{tabular}
 
   \vspace{0.5em}
   \raggedright
-  Ten other agents took internet calls only. The morning model gave
-  nine agents to all calls. The log supports about seven general
-  agents and one for internet calls.
-\end{frame}
-
-\begin{frame}{Does the full-day model pass its checks?}
-  \small
-  Three changes from the morning model: capacity by half-hour from
-  the busy count while callers wait, call lengths fitted by period
-  (139 s at opening, 195 s in the morning peak), and a separate pool
-  for internet calls.
-
-  \vspace{0.5em}
-  \centering
-  \begin{tabular}{@{}lrrr@{}}
-    \toprule
-    Served within a minute, Sun--Thu & Recorded & Replay & Gap\\
-    \midrule
-    1--14 November, fit & 63.0\% & 51.9\% & $-11.1$\\
-    15--30 November, choose & 55.5\% & 57.0\% & $+1.5$\\
-    December, test & 53.3\% & 52.7\% & $-0.6$\\
-    \bottomrule
-  \end{tabular}
-
-  \vspace{0.5em}
-  \raggedright
-  Later November selects this model among 54 combinations of
-  assumptions. In December its error is 3.4 points by period and
-  9.5 points by date. The daily peak as capacity gives $+26$ points.
-
-  \vspace{0.4em}
-  Early November ran better than this capacity allows. A version
-  with spare agents fits those dates and is $+11$ points in December.
-\end{frame}
-
-\begin{frame}{What does one more agent buy?}
-  \small
-  Add one general agent in one period, Sunday--Thursday. Count the
-  abandoned calls avoided per day on the same 400 simulated days.
-
-  \vspace{0.5em}
-  \centering
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}lrrrrr@{}}
-    \toprule
-    & Agent- & & Simulation & Estimation & Four\\
-    Period & hours & Estimate & 95\% & 95\% & models\\
-    \midrule
-    09:00--11:00 & 2 & 21.9 & 21.1--22.7 & 18.7--26.2 & 19.4--22.6\\
-    11:00--17:00 & 6 & 51.9 & 50.2--53.5 & 49.0--63.8 & 39.3--59.0\\
-    17:00--23:00 & 6 & 34.4 & 33.0--35.8 & 28.6--44.7 & 22.9--37.9\\
-    \bottomrule
-  \end{tabular}
-
-  \vspace{0.5em}
-  \raggedright
-  \textbf{Simulation}: Monte Carlo error of the paired mean.
-  \textbf{Estimation}: refit on ten training dates drawn with
-  replacement, 200 times. \textbf{Models}: with or without spare
-  agents, November call lengths or 10\% longer.
-
-  \vspace{0.4em}
-  Per agent-hour the morning peak gives 10.9 calls, the daytime 8.6
-  and the evening 5.7. The morning peak ranks first in 99\% of the
-  refits and in all four models.
-\end{frame}
-
-\begin{frame}{Which staffing is optimal?}
-  \begin{block}{Staffing decision}
-    \texttt{dashboards/lecture6\_simulation.html}\\
-    An optimum needs a rule from the bank. Choose a service target or
-    the number of abandoned calls an agent-hour must prevent.
-  \end{block}
-  \vspace{0.4em}
+  Three sources of uncertainty, for the morning peak:
   \begin{itemize}
-    \item Serving 75\% within a minute in every period takes 18 to
-      40 extra agent-hours a day across the four models. The morning
-      peak needs two or three more agents.
-    \item Removing an agent loses 6 to 13 callers per agent-hour
-      saved, in every period and model.
-    \item Load a plan into the paired experiment. Which periods reach
-      the target? What changes with 10\% longer calls?
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{What should the bank do?}
-  \begin{block}{Keep the roster, add at the morning peak}
-    The model ranks the options with confidence. The size of each
-    effect and the staffing a target needs remain uncertain, because
-    the roster was never recorded and calls grew longer.
-  \end{block}
-
-  \begin{enumerate}
-    \item Record which agents are available in each half-hour and
-      which calls they can handle.
-    \item Add one general agent from 09:00 to 11:00 on comparable
-      mornings. The model expects about 22 fewer abandoned calls a
-      day, with 19 to 26 as a plausible range.
-    \item Compare the measured change with that forecast. Extend the
-      coverage if the gain justifies its cost. Track call length,
-      which rose 10\% from early November to December.
-  \end{enumerate}
-\end{frame}
-
-\begin{frame}{Project review}
-  \begin{itemize}
-    \setlength{\itemsep}{0.55em}
-    \item State the decision and the options. Name the outcome you
-      want to improve.
-    \item Show one check on data reserved for evaluation and one paired
-      result with its Monte Carlo interval.
-    \item Say what the evidence supports. Name one assumption that could
-      change your conclusion and the measurement that would help.
+    \item \textbf{Simulation noise:} $\pm 1$ call. Negligible.
+    \item \textbf{Only ten training days:} 19 to 26. The largest.
+    \item \textbf{Unknown roster, longer calls:} 19 to 23 across four
+      versions of the model.
   \end{itemize}
 
-  \vspace{0.5em}
-  If you ask an LLM for a toy test case, predict the result by hand
-  before running it.
+  \vspace{0.3em}
+  The ranking survives all three: the morning peak comes first in 99\%
+  of the re-estimates and in all four versions.
+\end{frame}
+
+\begin{frame}{What is optimal depends on the bank's rule}
+  \small
+  \centering
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    Rule set by the bank & Extra agent-hours a day\\
+    \midrule
+    75\% served within 1 min, every period & 18 to 40\\
+    Add while 1 agent-hour saves 5 calls & about 25\\
+    Add while 1 agent-hour saves 10 calls & $+2$ at the peak, $-1$ at opening\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.3em}
+  \raggedright
+  Saved calls are abandoned calls avoided. In December the bank served
+  53\% within a minute.
 
   \vspace{0.5em}
-  \href{https://github.com/NaitsabesMue/stochastic-modeling-simulation-ds}{Course repository and final Python lab}
+  \begin{block}{Next steps}
+    \begin{enumerate}
+      \item Record which agents are on duty in each half-hour.
+      \item Run the 09:00--11:00 pilot on comparable days. Compare the
+        abandoned calls with the forecast of 22 a day.
+      \item Agree a target or a cost per agent-hour. Then the model can
+        size the roster.
+    \end{enumerate}
+  \end{block}
+
+  \footnotesize
+  Explore: \texttt{lecture6.html} (model check),
+  \texttt{lecture6\_simulation.html} (decision rules, test a plan),
+  \texttt{lecture6\_queue.html} (watch a day).
 \end{frame}
 
 \end{document}

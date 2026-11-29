@@ -64,7 +64,16 @@ figcaption,.note { margin-top:.65rem; }
 footer { margin-top:1rem; }
 .answer { border-left:4px solid var(--teal); }
 .answer ol { margin:.4rem 0 .6rem; padding-left:1.3rem; max-width:100ch; }
+.steps { margin:.5rem 0 .9rem; padding-left:1.2rem; max-width:100ch; }
+.steps li+li { margin-top:.35rem; }
 .answer li+li { margin-top:.5rem; }
+.badge { display:inline-block; font-size:.78rem; font-weight:650; letter-spacing:.02em; padding:.12rem .5rem; border-radius:999px; white-space:nowrap; }
+.badge.data { background:#17313a; color:white; }
+.badge.sim { background:#fbeee3; color:#7a3f0c; border:1px dashed #a95913; }
+.source-data { border-left:4px solid #17313a; }
+.source-sim { border-left:4px dashed #a95913; }
+.sources { list-style:none; padding:0; margin:.3rem 0 0; }
+.sources li { margin:.45rem 0; max-width:100ch; }
 .selectors.plan { grid-template-columns:repeat(6,minmax(0,1fr)); }
 thead th[colspan] { text-align:center; }
 tfoot th,tfoot td { font-weight:650; border-top:2px solid var(--line); border-bottom:0; }
@@ -100,12 +109,19 @@ code { font-size:.9em; }
 </style>
 </head><body><main>
 <nav aria-label="Lecture dashboards"><span>Stochastic modelling · Lecture 6</span><a href="lecture6.html">Model fit</a><a href="lecture6_simulation.html">Staffing decision</a><a href="lecture6_queue.html" aria-current="page">Queue viewer</a></nav>
-<header><h1>Watch the queue through a day</h1>
-<p class="intro">Callers arrive, wait in line, reach an agent or hang up. Follow one recorded day beside the model’s version of the same day and look for the moments where they part.</p></header>
-<section class="panel" style="margin-top:1.3rem">
+<header><h1>Recorded day or model: watch the queue</h1>
+<p class="intro">Callers arrive, wait in line, reach an agent or hang up. The upper panel replays what the bank logged on one date. The lower panel is always a simulation. Look for the moments where they part.</p></header>
+<section class="panel answer" style="margin-top:1.3rem" aria-labelledby="source-title">
+  <h2 id="source-title">What you are watching</h2>
+  <ul class="sources">
+    <li id="source-a"><span class="badge data">Historical data</span> <span id="source-a-text"></span></li>
+    <li><span class="badge sim">Simulation</span> <span id="source-b-text"></span></li>
+  </ul>
+</section>
+<section class="panel">
   <div class="selectors">
-    <label id="date-field">Date<select id="date"></select></label>
-    <label id="mode-field">The model shows<select id="mode"><option value="replay">The same requests through the fitted queue</option><option value="simulated">A simulated Sunday–Thursday</option></select></label>
+    <label id="date-field">Recorded date<select id="date"></select></label>
+    <label id="mode-field">Callers in the simulation<select id="mode"><option value="replay">This date’s recorded callers</option><option value="simulated">New callers drawn from the model</option></select></label>
     <label>Agents available in the model<select id="capacity"></select></label>
     <label>Call lengths in the model<select id="service"></select></label>
   </div>
@@ -122,15 +138,15 @@ code { font-size:.9em; }
   </div>
   <input id="seek" type="range" min="0" step="10" value="30600" aria-label="Time of day">
   <canvas id="timeline" role="img" aria-label="Callers waiting and agents on calls through the day"></canvas>
-  <p class="muted">Shaded area: callers waiting. Line: agents on calls. Both panels share one scale. Click the chart to move the clock.</p>
+  <p class="muted">Shaded area: callers waiting. Line: agents on calls. Upper strip: bank records. Lower strip: simulation. Both share one scale. Click the chart to move the clock.</p>
 </section>
-<section class="panel" id="panel-a">
-  <h2 id="title-a">What the bank recorded</h2>
+<section class="panel source-data" id="panel-a">
+  <div class="panel-head"><h2 id="title-a">What the bank recorded</h2><span class="badge data">Historical data</span></div>
   <div class="scene"><canvas id="scene-a" role="img" aria-label="Recorded waiting lines and agents at the selected time"></canvas>
   <table><tbody id="stats-a"></tbody></table></div>
 </section>
-<section class="panel">
-  <h2 id="title-b">The model</h2>
+<section class="panel source-sim">
+  <div class="panel-head"><h2 id="title-b">The model</h2><span class="badge sim">Simulation</span></div>
   <div class="scene"><canvas id="scene-b" role="img" aria-label="Simulated waiting lines and agents at the selected time"></canvas>
   <table><tbody id="stats-b"></tbody></table></div>
 </section>
@@ -138,11 +154,11 @@ code { font-size:.9em; }
   <h2>How to read the picture</h2>
   <div class="legend key"><span class="k regular">Regular caller</span><span class="k priority">Priority 2 caller</span><span class="k internet">Internet caller</span><span class="k late">Has waited over a minute</span><span class="k lost">Hung up</span><span class="k free">Agent free</span><span class="k away">Agent away</span></div>
   <div class="methods">
-    <article><h3>Waiting lines</h3><p>Each dot is one caller. The caller who has waited longest stands next to the agents. General and internet callers wait in separate lines for separate agents.</p></article>
+    <article><h3>Waiting lines</h3><p>Each dot is one caller. The caller who has waited longest stands next to the agents. Each panel, recorded or simulated, has two lines. The upper one holds all banking calls: regular, English-language, stock exchange, new customers and returned calls. The lower one holds internet-consulting calls (type IN). In the records, ten agents took only internet calls and handled 97% of them, so the model gives each line its own agents. A free general agent never takes an internet caller.</p></article>
     <article><h3>Agents</h3><p>A filled circle is an agent on a call, and the white wedge grows as the call proceeds. In the records an agent counts as present from the first call of the day to the end of the last, so breaks stay invisible. In the model the scheduled number comes from the capacity estimate.</p></article>
     <article><h3>Things to look for</h3><p>Find a moment when callers wait in the records while a present agent is free. Compare the number on calls in both panels during the morning peak. Switch the capacity to the daily peak and watch the model’s line disappear.</p></article>
   </div>
-  <p class="muted note" id="missing" hidden>This copy shows simulated days only. To replay recorded dates, place both raw months in <code>data/raw/</code> and run <code>python3 data/build_lecture6_dashboard.py</code>. The builder writes the call-by-call replay file to the Git-ignored folder <code>data/private/</code> on your computer.</p>
+  <p class="muted note" id="missing" hidden>This copy contains no recorded calls and shows simulated days only. To replay recorded dates, place both raw months in <code>data/raw/</code> and run <code>python3 data/build_lecture6_dashboard.py</code>. The builder writes the call-by-call replay file to the Git-ignored folder <code>data/private/</code> on your computer.</p>
   <p class="muted note">Outcome shares count callers whose outcome is known by the time shown. The model draws call lengths and patience at random, so one replay is one possible version of the day. Change the seed to see another.</p>
 </section>
 <noscript>Enable JavaScript to run the viewer.</noscript></main>
@@ -571,7 +587,7 @@ function drawScene(canvas, day, time, flash) {
     }
     ctx.fillStyle = colour.muted;
     ctx.textAlign = "left";
-    ctx.fillText(name + " line · " + line.length + " waiting", 4, band.top - 12);
+    ctx.fillText((pool === 0 ? "Banking calls" : "Internet calls") + " · " + line.length + " waiting", 4, band.top - 12);
     // Waiting callers: the longest wait stands next to the agents.
     const gap = 13, perRow = Math.max(4, Math.floor((split - 40) / gap)), rows = Math.floor(band.height / gap) - 1;
     line.slice(0, perRow * rows).forEach((item, i) => {
@@ -674,14 +690,25 @@ function rebuild() {
   view.panels = [];
   if (recorded) {
     const info = recorded[date];
-    view.panels.push({canvas: el("scene-a"), stats: "stats-a", day: recordedDay(date), label: "Bank records"});
-    el("title-a").textContent = "What the bank recorded · " + date + " · " + groupNames[info.group];
+    view.panels.push({canvas: el("scene-a"), stats: "stats-a", day: recordedDay(date), label: "Bank records (historical)"});
+    el("title-a").textContent = "What the bank recorded on " + date + " · " + groupNames[info.group];
+    el("source-a-text").textContent = "Upper panel: the bank’s log for " + date + ". Every arrival, wait, call length, hang-up and agent is as recorded.";
   }
   const source = recorded ? mode : "simulated";
-  view.panels.push({canvas: el("scene-b"), stats: "stats-b", day: modelDay(source, date, settingsNow(), seed), label: "Model"});
+  const agents = capacityNames[el("capacity").value].toLowerCase();
+  view.panels.push({canvas: el("scene-b"), stats: "stats-b", day: modelDay(source, date, settingsNow(), seed),
+    label: source === "replay" ? "Model, recorded callers (simulated)" : "Model, simulated day"});
   el("title-b").textContent = source === "replay"
-    ? "The model given the same requests · " + capacityNames[el("capacity").value].toLowerCase()
-    : "A simulated Sunday–Thursday · seed " + seed + " · " + capacityNames[el("capacity").value].toLowerCase();
+    ? "The model given the callers of " + date
+    : "A simulated Sunday–Thursday · seed " + seed;
+  const drawn = el("service").value === "recorded" ? "Patience is drawn at random; call lengths are as recorded."
+    : "Call lengths and patience are drawn at random.";
+  el("source-b-text").textContent = (recorded ? "Lower panel: " : "")
+    + (source === "replay"
+      ? "the callers of " + date + " enter the model at their recorded times, with their recorded call types and priorities. "
+        + "The number of agents comes from the model (" + agents + "). " + drawn + " Every wait and hang-up is simulated."
+      : "a whole day drawn from the model fitted on 1–14 November. Arrivals, call types, call lengths, patience and agents ("
+        + agents + ") are all simulated. It corresponds to no recorded date.");
   for (const panel of view.panels) panel.profile = profile(panel.day);
   const peak = Math.max(...view.panels.flatMap(p => [...p.profile.waiting, ...p.profile.busy]));
   view.top = Math.max(10, 5 * Math.ceil(peak / 5));
@@ -730,7 +757,7 @@ if (recorded) {
     [date, date + " · " + groupNames[info.group] + " · " + label[info.split]]));
   el("date").value = "1999-12-14";
 } else {
-  for (const id of ["panel-a", "date-field", "mode-field"]) el(id).hidden = true;
+  for (const id of ["panel-a", "date-field", "mode-field", "source-a"]) el(id).hidden = true;
   el("missing").hidden = false;
 }
 el("seek").max = String(END);
