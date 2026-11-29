@@ -39,6 +39,7 @@ The Week 1 entrance diagnostic was ungraded.
 | 4 | Fit service times and see how the choice of distribution affects waiting | [Slides](slides/lecture4_parameter_estimation.pdf) | [Lab](notebooks/lecture4_parameter_estimation.ipynb) |
 | 5 | Model callers who hang up while waiting. Compare arrival and service models using the call log | [Slides](slides/lecture5_evaluation_exercise.pdf) | [Lab](notebooks/lecture5_evaluation_exercise.ipynb) |
 | 6 | Check the model on December records and weigh adding, keeping or removing staff | [Slides](slides/lecture6_model_selection_optimisation.pdf) | [Lab](notebooks/lecture6_model_selection_optimisation.ipynb) |
+| Project | Decide whether a dental clinic should hire a second dentist | [Slides](slides/lecture6_model_selection_optimisation.pdf) (pages 6–7) | [Starter](notebooks/project_dentist_clinic.ipynb) |
 
 Open the Week 6 dashboards from your local copy of the repository. They work offline.
 
@@ -46,7 +47,14 @@ Open the Week 6 dashboards from your local copy of the repository. They work off
 2. Read what the simulations support for Sunday–Thursday staffing and how uncertain each number is. Then test a staffing plan of your own on paired simulated days. [Staffing decision](dashboards/lecture6_simulation.html)
 3. Watch callers arrive, wait, reach an agent or hang up through a whole day. After you rebuild the pages from the raw months, the viewer replays any recorded date beside the model’s version of it. [Queue viewer](dashboards/lecture6_queue.html)
 
-Week 6 includes a project review. Bring one decision from your project. Show how you checked your model, give your estimate with its simulation uncertainty and explain what evidence might change your conclusion.
+## Project: should the dental clinic hire a second dentist?
+
+From Week 6 you apply the same process to a new problem. A walk-in dental clinic has three treatment rooms and one dentist. The manager asks whether a second or a third dentist would pay off, and believes shorter waits would bring 20% more patients. Fit the inputs on weeks 1–4 of the clinic log, compare model choices on weeks 5–6 and check the frozen model on weeks 7–8. Then compare the staffing options on paired simulated days and report how uncertain the answer is.
+
+Deliver the notebook, running from top to bottom, and at most five slides for the manager. Work in a copy in `students/`.
+
+- [Starter notebook](notebooks/project_dentist_clinic.ipynb)
+- [Data guide](data/dentist_clinic_guide.md) and [clinic log](data/dentist_clinic_log.csv). The data are synthetic and may be shared.
 
 ## Data for the labs
 

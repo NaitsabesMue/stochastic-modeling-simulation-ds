@@ -3,6 +3,7 @@
 \usetheme{AMU}
 \usepackage{amsmath}
 \usepackage{booktabs}
+\usepackage{eurosym}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 
@@ -124,39 +125,103 @@
   of the re-estimates and in all four versions.
 \end{frame}
 
-\begin{frame}{What is optimal depends on the bank's rule}
+\begin{frame}{What is optimal depends on what the bank wants}
   \small
   \centering
-  \begin{tabular}{@{}lr@{}}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrr@{}}
     \toprule
-    Rule set by the bank & Extra agent-hours a day\\
+    & \multicolumn{2}{c}{Extra agent-hours a day}\\
+    \cmidrule(l){2-3}
+    The bank's goal & Chosen model & Four models\\
     \midrule
-    75\% served within 1 min, every period & 18 to 40\\
-    Add while 1 agent-hour saves 5 calls & about 25\\
-    Add while 1 agent-hour saves 10 calls & $+2$ at the peak, $-1$ at opening\\
+    Target: 75\% within 1 min, every period & $+27$ & $+18$ to $+40$\\
+    Cost--benefit: lost caller $= \tfrac15$ agent-hour & $+25$ & $+10$ to $+27$\\
+    Cost--benefit: lost caller $= \tfrac1{10}$ agent-hour & $+1$ & $-15$ to $+1$\\
     \bottomrule
   \end{tabular}
 
   \vspace{0.3em}
   \raggedright
-  Saved calls are abandoned calls avoided. In December the bank served
-  53\% within a minute.
+  \begin{itemize}
+    \setlength{\itemsep}{0.2em}
+    \item \textbf{Target}: a requirement, met whatever it costs.
+    \item \textbf{Cost--benefit}: add an agent-hour while the calls it
+      saves are worth its cost. At \euro{}30 an hour and \euro{}6 a lost
+      caller, it must save 5.
+    \item $+1$ means one more agent 09:00--11:00 ($+2$ h) and one fewer
+      07:00--08:00 ($-1$ h).
+    \item Chosen model: passed the December check. Four models: $\pm$
+      spare agents, $\pm$ longer calls.
+  \end{itemize}
+
+  \vspace{0.2em}
+  \textbf{Next:} record who is on duty, pilot 09:00--11:00 against the
+  forecast of 22 calls a day, and choose the goal.
+
+\end{frame}
+
+\begin{frame}{Your project: hire a second dentist?}
+  \small
+  A walk-in dental clinic with three rooms and one dentist. An assistant
+  prepares each patient in a room, the patient waits in the chair for
+  the dentist, and the room is cleaned afterwards. Some patients leave
+  the waiting room; some are flagged urgent.
+
+  \vspace{0.3em}
+  \centering
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    The manager's figures & \\
+    \midrule
+    One more dentist & \euro{}480 per clinic day\\
+    Margin per treated patient & \euro{}80\\
+    Demand claim & 20\% more patients if the mean\\
+    & waiting-room time stays at or below 5 min\\
+    \bottomrule
+  \end{tabular}
 
   \vspace{0.5em}
-  \begin{block}{Next steps}
-    \begin{enumerate}
-      \item Record which agents are on duty in each half-hour.
-      \item Run the 09:00--11:00 pilot on comparable days. Compare the
-        abandoned calls with the forecast of 22 a day.
-      \item Agree a target or a cost per agent-hour. Then the model can
-        size the roster.
-    \end{enumerate}
-  \end{block}
+  \raggedright
+  \textbf{Data:} 40 clinic days, 1,373 patients, the time of each stage.
+  See \texttt{data/dentist\_clinic\_guide.md}.
 
-  \footnotesize
-  Explore: \texttt{lecture6.html} (model check),
-  \texttt{lecture6\_simulation.html} (decision rules, test a plan),
-  \texttt{lecture6\_queue.html} (watch a day).
+  \vspace{0.4em}
+  \textbf{Question:} one, two or three dentists? How sure are you, and
+  what does the answer depend on?
+\end{frame}
+
+\begin{frame}{Work through it as we did for the bank}
+  \small
+  \centering
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Step & Bank & Clinic\\
+    \midrule
+    Fit every input & 1--14 November & Weeks 1--4\\
+    Compare model choices & 15--30 November & Weeks 5--6\\
+    Final check & December & Weeks 7--8\\
+    The lever & Agents per period & Dentists, rooms fixed\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  \raggedright
+  \begin{itemize}
+    \setlength{\itemsep}{0.3em}
+    \item Explore first: when patients arrive, who goes first, and what
+      keeps a room busy after the patient has left.
+    \item Model rooms and dentists as two separate resources. A model
+      without the dentist cannot answer the question.
+    \item Compare options on the same simulated days. Report simulation,
+      estimation and model uncertainty.
+  \end{itemize}
+
+  \vspace{0.3em}
+  \textbf{Deliver:} the notebook, running top to bottom, and at most
+  five slides for the manager.\\
+  Start from \texttt{notebooks/project\_dentist\_clinic.ipynb}.
 \end{frame}
 
 \end{document}

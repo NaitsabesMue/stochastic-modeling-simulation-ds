@@ -148,10 +148,10 @@ code { font-size:.9em; }
 </section>
 
 <section class="panel">
-  <h2>3. What staffing does a decision rule ask for?</h2>
-  <p>An optimal schedule needs a rule that says what the bank wants. Choose a service target, or the number of abandoned calls an agent-hour must prevent to be worth its cost. The table reads the staffing each rule asks for from simulations that shift the general agents by −2 to +4 in every staffed period.</p>
+  <h2>3. What staffing does the bank’s goal ask for?</h2>
+  <p>An optimal schedule needs a goal from the bank. A service target is a requirement, met whatever it costs. Cost–benefit adds an agent-hour only while the abandoned calls it prevents are worth more than it costs. Its break-even is the cost of an agent-hour divided by the value of one lost caller: at €30 an hour and €6 a caller, an agent-hour must prevent 5 abandoned calls. The table reads the staffing each rule asks for from simulations that shift the general agents by −2 to +4 in every staffed period.</p>
   <div class="selectors">
-    <label>Decision rule<select id="rule"><option value="level">Meet a service target in every period</option><option value="value">Add an agent-hour while it prevents enough abandoned calls</option></select></label>
+    <label>The bank’s goal<select id="rule"><option value="level">Service target: meet it in every period</option><option value="value">Cost–benefit: add an agent-hour while the calls it saves are worth its cost</option></select></label>
     <label><span id="threshold-label">Threshold</span><input id="threshold" type="number" required></label>
   </div>
   <div class="table-wrap"><table><thead>
@@ -201,7 +201,7 @@ code { font-size:.9em; }
   <article><h3>Staff the queue</h3><p>Each pool follows its half-hourly capacity. A level of 7.3 keeps seven agents for the half-hour and an eighth for its first nine minutes. An agent on a call when capacity falls finishes that call. A plan changes the general agents only.</p></article>
   <article><h3>Follow each caller</h3><p>The day starts empty at midnight, when the fitted night has about one request. Callers wait in arrival order and hang up when their patience runs out. Everyone who requests service that day is followed to an outcome.</p></article>
 </div>
-<p class="muted note">This page covers Sunday–Thursday, which has ten training dates. Friday and Saturday have two each and shorter opening hours, too little to fit a day of their own. The log has no cost of an agent-hour, no value of an answered call and no roster, so the bank must supply the decision rule.</p>
+<p class="muted note">This page covers Sunday–Thursday, which has ten training dates. Friday and Saturday have two each and shorter opening hours, too little to fit a day of their own. The log has no cost of an agent-hour, no value of an answered call and no roster, so the bank must supply its goal.</p>
 </section>
 <footer><a id="fit-link" href="lecture6.html">Inspect the model fit and the recorded agent activity</a></footer>
 <noscript>Enable JavaScript to run the simulation in your browser.</noscript></main>
@@ -543,7 +543,7 @@ function renderRule() {
     input.min = rule === "level" ? "40" : "0.5";
     input.max = rule === "level" ? "95" : "30";
     input.step = rule === "level" ? "1" : "0.5";
-    el("threshold-label").textContent = rule === "level" ? "Share served within 1 min (%)" : "Abandoned calls per agent-hour";
+    el("threshold-label").textContent = rule === "level" ? "Share served within 1 min (%)" : "Break-even: abandoned calls an agent-hour must prevent";
   }
   const threshold = Number(input.value);
   if (!Number.isFinite(threshold) || threshold <= 0) return;
@@ -564,7 +564,8 @@ function renderRule() {
   el("plan-note").textContent = (rule === "level"
     ? "Each cell is the smallest change in general agents that serves " + threshold + "% of that period’s callers within a minute."
       + " A negative number means the period would still meet the target with fewer agents."
-    : "Each cell adds agents while one more agent-hour prevents at least " + threshold + " abandoned calls, and removes them while an agent-hour saved costs fewer than that.")
+    : "Each cell adds agents while one more agent-hour prevents at least " + threshold + " abandoned calls, and removes them while an agent-hour saved loses fewer than that."
+      + " A break-even of " + threshold + " means one lost caller is worth 1/" + threshold + " of an agent-hour’s cost.")
     + " The first two columns describe the chosen model.";
   const chosen = plans[evidence.scenarios.indexOf(selected())];
   el("load-plan").dataset.plan = JSON.stringify(chosen.map(planValue));

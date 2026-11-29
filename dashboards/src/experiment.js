@@ -49,7 +49,7 @@ function renderRule() {
     input.min = rule === "level" ? "40" : "0.5";
     input.max = rule === "level" ? "95" : "30";
     input.step = rule === "level" ? "1" : "0.5";
-    el("threshold-label").textContent = rule === "level" ? "Share served within 1 min (%)" : "Abandoned calls per agent-hour";
+    el("threshold-label").textContent = rule === "level" ? "Share served within 1 min (%)" : "Break-even: abandoned calls an agent-hour must prevent";
   }
   const threshold = Number(input.value);
   if (!Number.isFinite(threshold) || threshold <= 0) return;
@@ -70,7 +70,8 @@ function renderRule() {
   el("plan-note").textContent = (rule === "level"
     ? "Each cell is the smallest change in general agents that serves " + threshold + "% of that period’s callers within a minute."
       + " A negative number means the period would still meet the target with fewer agents."
-    : "Each cell adds agents while one more agent-hour prevents at least " + threshold + " abandoned calls, and removes them while an agent-hour saved costs fewer than that.")
+    : "Each cell adds agents while one more agent-hour prevents at least " + threshold + " abandoned calls, and removes them while an agent-hour saved loses fewer than that."
+      + " A break-even of " + threshold + " means one lost caller is worth 1/" + threshold + " of an agent-hour’s cost.")
     + " The first two columns describe the chosen model.";
   const chosen = plans[evidence.scenarios.indexOf(selected())];
   el("load-plan").dataset.plan = JSON.stringify(chosen.map(planValue));
