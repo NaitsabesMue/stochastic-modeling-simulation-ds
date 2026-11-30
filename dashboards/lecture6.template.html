@@ -59,7 +59,7 @@
 </section>
 </div>
 <section class="panel">
-  <div class="panel-head"><h2>How many agents were available?</h2><label>Agent pool<select id="pool"></select></label></div>
+  <h2>How many agents were available?</h2>
   <p>The bank’s roster is not in the log. Service start and end times show how many agents were on calls at each second. While a caller waits, every available agent must be on a call, so the number busy at those moments measures the capacity. While nobody waits, the log shows only that at least the busy agents were available.</p>
   <div class="table-wrap"><table><thead><tr><th scope="col">Period</th><th scope="col">Share of time<br>a caller waits</th><th scope="col">Mean busy,<br>all clock time</th><th scope="col">Mean busy while<br>a caller waits</th><th scope="col">Daily peak busy,<br>min–max</th><th scope="col">Busy while waiting,<br>1–14 November</th><th scope="col">Assumed available<br>in the model</th></tr></thead><tbody id="activity"></tbody></table></div>
   <details><summary id="occupancy-label">Time spent at each busy-agent count</summary><div class="table-wrap"><table><thead><tr><th>Agents on calls at once</th><th>1–14 November</th><th>Selected records</th></tr></thead><tbody id="occupancy"></tbody></table></div></details>
@@ -67,7 +67,7 @@
 </section>
 <section class="panel">
   <h2>Which assumptions matter?</h2>
-  <p>Among the models that forecast call lengths, the lowest period error on 15–30 November for Sunday–Thursday selects the chosen model: lognormal call lengths by period and agent pool, three abandonment rates, first come first served, and capacity from the busy count while callers wait. One abandonment rate ties with three on this measure, and Week 5 preferred three rates on the recorded waiting times. December then tests the chosen model with nothing refitted. Each further row changes one assumption and replays the later records of the selected day type.</p>
+  <p>Among the models that forecast call lengths, the lowest period error on 15–30 November for Sunday–Thursday selects the chosen model: lognormal call lengths by period, three abandonment rates, first come first served, and capacity from the busy count while callers wait. One abandonment rate ties with three on this measure, and Week 5 preferred three rates on the recorded waiting times. December then tests the chosen model with nothing refitted. Each further row changes one assumption and replays the later records of the selected day type.</p>
   <div class="table-wrap"><table><thead>
     <tr><th scope="col" rowspan="2">One change from the chosen model</th><th scope="colgroup" colspan="3">15–30 November</th><th scope="colgroup" colspan="3">December</th></tr>
     <tr><th scope="col">Served within 1 min,<br>whole-day gap</th><th scope="col">Period error</th><th scope="col">Abandonment<br>gap</th><th scope="col">Served within 1 min,<br>whole-day gap</th><th scope="col">Period error</th><th scope="col">Abandonment<br>gap</th></tr>
@@ -78,8 +78,8 @@
   <h2>What went into the fit?</h2>
   <div class="methods">
     <article><h3>Arrivals</h3><p>Use the second when a caller requested an agent. Within each period and day type, the fitted Poisson rate is the total requests divided by the full time observed. A shared Gamma multiplier allows a whole day to be quieter or busier. Friday and Saturday each have two training dates.</p></article>
-    <article><h3>Call lengths and patience</h3><p>Fit service durations of at least 10 seconds across early November: one lognormal, one per call type, or one per period and agent pool. Estimate abandonment rates from exits per minute spent waiting. Service ends our observation of a caller’s patience.</p></article>
-    <article><h3>Agents and pools</h3><p id="pool-note"></p><p>The model gives internet calls their own agents and line. All other call types share the general agents. Capacity is estimated for every half-hour, day type and pool.</p></article>
+    <article><h3>Call lengths and patience</h3><p>Fit service durations of at least 10 seconds across early November: one lognormal, one per call type, or one per period. Estimate abandonment rates from exits per minute spent waiting. Service ends our observation of a caller’s patience.</p></article>
+    <article><h3>Agents</h3><p>All callers share one line and one group of agents. Capacity is estimated for every half-hour and day type. Internet-consulting calls (type IN) went to their own agents and are left out.</p></article>
     <article><h3>Checking the queue</h3><p>The replay starts empty on 1 November and carries waiting callers across period and date boundaries. A request with an unknown recorded outcome still enters the queue and is left out of both summaries. The replay keeps the recorded seconds. In Week 5, rebuilding request times from 15-minute counts changed the staffing gain by 0.3 points.</p></article>
   </div>
   <p class="muted note">Queue shares pool requests with known outcomes. Mean wait includes served callers with zero wait. A dash marks a measure with too few records. All-day results pool the seven periods. Callers who abandon have no recorded call length, so every replay draws theirs from the fit by period.</p>

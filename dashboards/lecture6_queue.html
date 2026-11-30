@@ -89,7 +89,6 @@ canvas { display:block; width:100%; }
 .key { gap:.45rem 1.2rem; }
 .legend.key span::before { width:.62rem; height:.62rem; border-radius:50%; background:var(--teal); }
 .legend.key .priority::before { background:var(--gold); }
-.legend.key .internet::before { background:#2b69a4; }
 .legend.key .late::before { background:var(--teal); box-shadow:0 0 0 2px var(--ink); }
 .legend.key .lost::before { background:white; box-shadow:0 0 0 2px #b3261e; }
 .legend.key .free::before { background:white; box-shadow:0 0 0 2px var(--teal); }
@@ -152,9 +151,9 @@ code { font-size:.9em; }
 </section>
 <section class="panel">
   <h2>How to read the picture</h2>
-  <div class="legend key"><span class="k regular">Regular caller</span><span class="k priority">Priority 2 caller</span><span class="k internet">Internet caller</span><span class="k late">Has waited over a minute</span><span class="k lost">Hung up</span><span class="k free">Agent free</span><span class="k away">Agent away</span></div>
+  <div class="legend key"><span class="k regular">Regular caller</span><span class="k priority">Priority 2 caller</span><span class="k late">Has waited over a minute</span><span class="k lost">Hung up</span><span class="k free">Agent free</span><span class="k away">Agent away</span></div>
   <div class="methods">
-    <article><h3>Waiting lines</h3><p>Each dot is one caller. The caller who has waited longest stands next to the agents. Each panel, recorded or simulated, has two lines. The upper one holds all banking calls: regular, English-language, stock exchange, new customers and returned calls. The lower one holds internet-consulting calls (type IN). In the records, ten agents took only internet calls and handled 97% of them, so the model gives each line its own agents. A free general agent never takes an internet caller.</p></article>
+    <article><h3>Waiting lines</h3><p>Each dot is one caller. The caller who has waited longest stands next to the agents. Each panel, recorded or simulated, has one line that all callers share. Orange dots are priority 2 callers.</p></article>
     <article><h3>Agents</h3><p>A filled circle is an agent on a call, and the white wedge grows as the call proceeds. In the records an agent counts as present from the first call of the day to the end of the last, so breaks stay invisible. In the model the scheduled number comes from the capacity estimate.</p></article>
     <article><h3>Things to look for</h3><p>Find a moment when callers wait in the records while a present agent is free. Compare the number on calls in both panels during the morning peak. Switch the capacity to the daily peak and watch the model’s line disappear.</p></article>
   </div>
@@ -162,7 +161,7 @@ code { font-size:.9em; }
   <p class="muted note">Outcome shares count callers whose outcome is known by the time shown. The model draws call lengths and patience at random, so one replay is one possible version of the day. Change the seed to see another.</p>
 </section>
 <noscript>Enable JavaScript to run the viewer.</noscript></main>
-<script type="application/json" id="model-data">{"edges":[0,25200,28800,32400,39600,61200,82800,86400],"epochs":["Night","Opening","Build-up","Morning peak","Daytime","Evening","Late"],"types":["PS","PE","IN","NE","NW","TT"],"pools":["General","Internet"],"poolOf":[0,0,1,0,0,0],"bin":1800,"service":{"pooled":[4.769008750769294,0.9888129982547021],"byType":[[4.7477089116293865,0.8894024335230107],[5.184909859226282,0.8436060795502297],[5.595654397704621,0.9369687165264768],[5.134491187675758,0.9281595605596386],[4.2382650925359036,0.9502920825118181],[4.237352475289884,1.2456247384093695]],"byPeriod":[[[4.724927481486716,0.9361325437994296],[4.605927882983147,0.8145956722704262],[4.4610523115778475,1.1170138929203879],[4.829244758968232,0.9396461427079369],[4.8490536622379405,0.8873416633500495],[4.548112367351622,0.9675007055942212],[4.5308452552347465,0.7509284546660454]],[[5.595654397704621,0.9369687165264768],[5.595654397704621,0.9369687165264768],[5.631083883396754,0.9850320912833735],[5.504925813541188,0.9708110761805242],[5.572873915232886,0.9277130488625142],[5.673992508092055,0.9257462574671321],[5.578238318247003,0.9132462825205786]]]},"constant":0.0024780447106509227,"three":[0.00298666395151762,0.0024082381998529524,0.0016333643911473914],"groups":{"work":{"days":10,"meanCounts":[1.5,44.7,90.0,311.5,762.3,461.0,49.5],"dispersion":0.016278167528272994,"marks":[[[0,6],[4,8],[11,1]],[[0,277],[1,90],[3,4],[4,16],[6,10],[7,3],[8,35],[9,1],[10,9],[11,2]],[[0,436],[1,144],[2,3],[3,2],[4,42],[6,30],[7,14],[8,210],[10,16],[11,3]],[[0,1130],[1,985],[2,6],[3,6],[4,161],[6,164],[7,275],[8,352],[10,29],[11,7]],[[0,2871],[1,2107],[2,11],[3,10],[4,463],[6,442],[7,558],[8,1027],[10,87],[11,47]],[[0,2108],[1,849],[2,11],[3,3],[4,493],[6,199],[7,136],[8,687],[9,2],[10,96],[11,26]],[[0,241],[1,90],[2,1],[3,2],[4,72],[6,25],[7,11],[8,36],[10,15],[11,2]]],"capacity":{"mixed":[[0.7,0,0,0,0,0,0,0,0,0,0,0,0,0.7,2.55,2.77,3.9,4.84,6.3,7.48,7.59,7.78,6.62,6.73,6.49,6.94,5.68,6.27,6.85,6.95,6.48,6.55,6.15,5.51,4.23,4.5,4.71,4.32,3.89,4.28,4.08,4.25,4.08,3.94,3.14,2.8,2.73,2.44],[0.4,0.0,0,0,0,0,0,0,0,0,0,0,0,0,0.5,0.7,1.0,1.15,1.27,1.24,1.65,1.58,1.27,1.38,1.43,1.64,1.36,1.38,1.56,1.5,1.28,1.44,1.25,1.6,1.59,1.58,1.69,1.64,1.97,1.83,1.39,1.64,1.76,1.56,1.32,1.58,1.3,1.28]],"waiting":[[0.7,0,0,0,0,0,0,0,0,0,0,0,0,0.7,1.79,2.4,3.24,4.09,5.55,7.32,7.38,7.24,6.0,6.15,5.74,6.13,4.91,5.34,6.21,6.17,6.36,6.28,5.53,4.77,3.54,3.64,4.11,3.95,3.13,3.45,3.27,3.47,3.41,3.46,2.43,2.49,2.2,2.07],[0.4,0.0,0,0,0,0,0,0,0,0,0,0,0,0,0.5,0.7,1.0,1.15,1.13,0.9,1.33,0.26,0.9,1.04,0.97,1.13,0.84,1.25,1.33,1.49,1.07,1.15,1.25,1.58,1.53,1.23,1.59,1.4,1.74,1.83,1.28,1.64,1.63,1.4,1.05,1.52,1.3,1.28]],"peak":[[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,3.0,3.0,5.0,6.0,7.0,9.0,9.0,9.0,8.0,8.5,7.5,8.0,7.5,7.5,8.0,8.0,7.5,8.0,7.5,6.0,5.0,5.0,5.0,5.5,4.5,5.5,5.0,5.0,4.5,4.0,4.0,3.5,3.0,3.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.5,1.0,1.0,1.0,2.0,2.0,2.0,2.0,1.5,1.5,1.0,2.0,2.0,2.0,2.0,2.0,1.0,1.5,1.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,1.5,2.0,2.0,1.5,2.0,1.0,1.0]]}},"fri":{"days":2,"meanCounts":[2.0,31.0,65.0,168.0,191.0,0.0,0.0],"dispersion":0.011639988699969834,"marks":[[[0,3],[10,1]],[[0,42],[1,2],[4,6],[6,2],[8,7],[10,2],[11,1]],[[0,75],[1,12],[4,10],[6,3],[7,1],[8,28],[10,1]],[[0,165],[1,72],[2,1],[3,1],[4,42],[6,6],[7,4],[8,39],[10,5],[11,1]],[[0,189],[1,60],[2,1],[4,40],[6,9],[7,4],[8,64],[10,10],[11,5]],[],[]],"capacity":{"mixed":[[0.5,0,0,0,0,0,0,0,0,0,0,0,0,1.5,3,3.5,4.5,4.26,4.79,5.07,4.4,4.5,4.75,4.31,4.2,5,3.5,3.79,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.06,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1.5,2,2,2,2.5,2.5,1.5,1.5,1.5,2,1.5,2,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"waiting":[[0.5,0,0,0,0,0,0,0,0,0,0,0,0,1.5,3,3.5,4.5,3.75,4.05,4.61,3.44,3.73,4.13,3.24,3.44,5,3.5,2.89,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.06,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1.5,2,2,2,2.5,2.5,1.5,1.5,1.5,2,1.5,2,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"peak":[[0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.5,3.0,3.5,4.5,5.0,5.5,5.5,5.5,5.5,5.5,5.0,5.5,5.0,3.5,4.5,3.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,1.0,1.5,2.0,2.0,2.0,2.5,2.5,1.5,1.5,1.5,2.0,1.5,2.0,1.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]]}},"sat":{"days":2,"meanCounts":[0.0,0.0,0.0,0.0,0.0,176.5,26.5],"dispersion":0.020747894877332623,"marks":[[],[],[],[],[],[[0,221],[1,27],[3,1],[4,34],[6,30],[7,4],[8,32],[10,3],[11,1]],[[0,36],[4,12],[6,3],[8,2]]],"capacity":{"mixed":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,3.15,4,3.47,3,4,3.5,4,3.5,3,3.5],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,1.5,1,1,1.5,1,1.5,1.5,1.5,1.5]],"waiting":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,2.34,4,3.3,3,4,3.5,4,3.5,3,3.5],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,1.5,1,1,1.5,1,1.5,1.5,1.5,1.5]],"peak":[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.5,3.5,4.0,4.0,3.0,4.0,3.5,4.0,3.5,3.0,3.5],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.5,1.5,1.0,1.0,1.5,1.0,1.5,1.5,1.5,1.5]]}}}}</script>
+<script type="application/json" id="model-data">{"edges":[0,25200,28800,32400,39600,61200,82800,86400],"epochs":["Night","Opening","Build-up","Morning peak","Daytime","Evening","Late"],"types":["PS","PE","NE","NW","TT"],"pools":["General"],"poolOf":[0,0,0,0,0],"bin":1800,"service":{"pooled":[4.724927481486716,0.9361325437994296],"byType":[[4.7477089116293865,0.8894024335230107],[5.184909859226282,0.8436060795502297],[5.134491187675758,0.9281595605596386],[4.2382650925359036,0.9502920825118181],[4.237352475289884,1.2456247384093695]],"byPeriod":[[[4.724927481486716,0.9361325437994296],[4.605927882983147,0.8145956722704262],[4.4610523115778475,1.1170138929203879],[4.829244758968232,0.9396461427079369],[4.8490536622379405,0.8873416633500495],[4.548112367351622,0.9675007055942212],[4.5308452552347465,0.7509284546660454]]]},"constant":0.002503871271007726,"three":[0.0029985041682628285,0.0023928880466782365,0.0015698435934971878],"groups":{"work":{"days":10,"meanCounts":[0.7,43.1,85.8,295.4,716.0,411.7,42.3],"dispersion":0.018318259887819936,"marks":[[[0,6],[9,1]],[[0,277],[1,90],[3,4],[4,10],[5,3],[6,35],[7,1],[8,9],[9,2]],[[0,436],[1,144],[2,3],[3,2],[4,30],[5,14],[6,210],[8,16],[9,3]],[[0,1130],[1,985],[2,6],[3,6],[4,164],[5,275],[6,352],[8,29],[9,7]],[[0,2871],[1,2107],[2,11],[3,10],[4,442],[5,558],[6,1027],[8,87],[9,47]],[[0,2108],[1,849],[2,11],[3,3],[4,199],[5,136],[6,687],[7,2],[8,96],[9,26]],[[0,241],[1,90],[2,1],[3,2],[4,25],[5,11],[6,36],[8,15],[9,2]]],"capacity":{"mixed":[[0.7,0,0,0,0,0,0,0,0,0,0,0,0,0.7,2.55,2.77,3.9,4.84,6.3,7.48,7.59,7.78,6.62,6.73,6.49,6.94,5.68,6.27,6.85,6.95,6.48,6.55,6.15,5.51,4.23,4.5,4.71,4.32,3.89,4.28,4.08,4.25,4.08,3.94,3.14,2.8,2.73,2.44]],"waiting":[[0.7,0,0,0,0,0,0,0,0,0,0,0,0,0.7,1.79,2.4,3.24,4.09,5.55,7.32,7.38,7.24,6.0,6.15,5.74,6.13,4.91,5.34,6.21,6.17,6.36,6.28,5.53,4.77,3.54,3.64,4.11,3.95,3.13,3.45,3.27,3.47,3.41,3.46,2.43,2.49,2.2,2.07]],"peak":[[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,3.0,3.0,5.0,6.0,7.0,9.0,9.0,9.0,8.0,8.5,7.5,8.0,7.5,7.5,8.0,8.0,7.5,8.0,7.5,6.0,5.0,5.0,5.0,5.5,4.5,5.5,5.0,5.0,4.5,4.0,4.0,3.5,3.0,3.0]]}},"fri":{"days":2,"meanCounts":[2.0,28.0,60.0,147.0,171.0,0.0,0.0],"dispersion":0.0131199538638985,"marks":[[[0,3],[8,1]],[[0,42],[1,2],[4,2],[6,7],[8,2],[9,1]],[[0,75],[1,12],[4,3],[5,1],[6,28],[8,1]],[[0,165],[1,72],[2,1],[3,1],[4,6],[5,4],[6,39],[8,5],[9,1]],[[0,189],[1,60],[2,1],[4,9],[5,4],[6,64],[8,10],[9,5]],[],[]],"capacity":{"mixed":[[0.5,0,0,0,0,0,0,0,0,0,0,0,0,1.5,3,3.5,4.5,4.26,4.79,5.07,4.4,4.5,4.75,4.31,4.2,5,3.5,3.79,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"waiting":[[0.5,0,0,0,0,0,0,0,0,0,0,0,0,1.5,3,3.5,4.5,3.75,4.05,4.61,3.44,3.73,4.13,3.24,3.44,5,3.5,2.89,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"peak":[[0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.5,3.0,3.5,4.5,5.0,5.5,5.5,5.5,5.5,5.5,5.0,5.5,5.0,3.5,4.5,3.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]]}},"sat":{"days":2,"meanCounts":[0.0,0.0,0.0,0.0,0.0,159.5,20.5],"dispersion":0.016728395061728397,"marks":[[],[],[],[],[],[[0,221],[1,27],[3,1],[4,30],[5,4],[6,32],[8,3],[9,1]],[[0,36],[4,3],[6,2]]],"capacity":{"mixed":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,3.15,4,3.47,3,4,3.5,4,3.5,3,3.5]],"waiting":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,2.34,4,3.3,3,4,3.5,4,3.5,3,3.5]],"peak":[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.5,3.5,4.0,4.0,3.0,4.0,3.5,4.0,3.5,3.0,3.5]]}}}}</script>
 <script src="../data/private/lecture6_days.js"></script>
 <script>"use strict";
 const model = JSON.parse(document.getElementById("model-data").textContent);
@@ -173,7 +172,7 @@ const groupNames = {work: "Sunday–Thursday", fri: "Friday", sat: "Saturday"};
 const names = ["Served within 1 min", "Abandonment", "Mean wait among served callers",
   "Within 1 min, priority 0 or 1", "Within 1 min, priority 2"];
 const units = ["%", "%", " s", "%", "%"];
-const serviceNames = {byPeriod: "Lognormal by period and agent pool", byType: "Lognormal by call type",
+const serviceNames = {byPeriod: "Lognormal by period", byType: "Lognormal by call type",
   pooled: "One lognormal", recorded: "Recorded durations"};
 const capacityNames = {waiting: "Busy while callers wait", mixed: "Busy while callers wait, spare otherwise",
   peak: "Daily peak of busy agents"};
@@ -350,7 +349,7 @@ const QueueModel = (() => {
     return {calls, shifts};
   }
 
-  // A staffing plan adds or removes general agents by period on the focal day.
+  // A staffing plan adds or removes agents by period on the focal day.
   function capacity(shift, change, pool) {
     const delta = pool === 0 && shift.focal && change.agents ? change.agents[shift.epoch] || 0 : 0;
     return Math.max(0, shift.n + delta);
@@ -404,7 +403,7 @@ const QueueModel = (() => {
     return waits;
   }
 
-  // General agent-hours scheduled in each period of the focal day.
+  // Agent-hours scheduled in each period of the focal day.
   function agentHours(shifts, change, periods) {
     const hours = new Array(periods).fill(0);
     shifts[0].forEach((shift, i) => {
@@ -453,9 +452,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = QueueModel
 /* Animate one day of the call centre: callers arrive, wait, reach an agent or hang up. */
 const DAY = QueueModel.DAY, END = DAY + 1800;
 const recorded = window.RECORDED_DAYS || null;
-const colour = {regular: "#007266", priority: "#a95913", internet: "#2b69a4", lost: "#b3261e",
+const colour = {regular: "#007266", priority: "#a95913", lost: "#b3261e",
   ink: "#17313a", muted: "#52666c", line: "#d5dfda", idle: "#ffffff", off: "#eef2ef"};
-const classOf = item => item.pool === 1 ? "internet" : item.high ? "priority" : "regular";
+const classOf = item => item.high ? "priority" : "regular";
 const hhmmss = t => {
   const s = Math.floor(t);
   return [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map(x => String(x).padStart(2, "0")).join(":");
@@ -563,11 +562,10 @@ function dot(ctx, x, y, r, fill, stroke, dashed) {
   }
 }
 
-// One panel shows the general pool above the internet pool. Each pool has
-// its waiting line on the left and its agents on the right.
+// One panel shows the waiting line on the left and the agents on the right.
 function drawScene(canvas, day, time, flash) {
-  const [ctx, width] = prepare(canvas, 250);
-  const split = Math.max(260, width * 0.56), bands = [{top: 26, height: 132}, {top: 190, height: 50}];
+  const [ctx, width] = prepare(canvas, 180);
+  const split = Math.max(260, width * 0.56), bands = [{top: 26, height: 150}];
   const state = {waiting: 0, busy: 0, requests: 0, timely: 0, lost: 0, served: 0, wait: 0};
   ctx.font = "600 12px system-ui, sans-serif";
   ctx.textBaseline = "middle";
@@ -587,7 +585,7 @@ function drawScene(canvas, day, time, flash) {
     }
     ctx.fillStyle = colour.muted;
     ctx.textAlign = "left";
-    ctx.fillText((pool === 0 ? "Banking calls" : "Internet calls") + " · " + line.length + " waiting", 4, band.top - 12);
+    ctx.fillText("Waiting line · " + line.length + " waiting", 4, band.top - 12);
     // Waiting callers: the longest wait stands next to the agents.
     const gap = 13, perRow = Math.max(4, Math.floor((split - 40) / gap)), rows = Math.floor(band.height / gap) - 1;
     line.slice(0, perRow * rows).forEach((item, i) => {
@@ -617,7 +615,7 @@ function drawScene(canvas, day, time, flash) {
     const count = Math.max(day.seats[pool].length, available ?? 0), step = 30, across = Math.max(3, Math.floor((width - split - 10) / step));
     ctx.fillStyle = colour.muted;
     const on = Array.from({length: count}, (_, seat) => bySeat.has(seat) || present(seat)).filter(Boolean).length;
-    ctx.fillText(name + " agents · " + calls.length + " on calls" + (available !== null ? " · " + available + " scheduled" : " · " + on + " present"), split, band.top - 12);
+    ctx.fillText("Agents · " + calls.length + " on calls" + (available !== null ? " · " + available + " scheduled" : " · " + on + " present"), split, band.top - 12);
     for (let seat = 0; seat < count; seat++) {
       const x = split + 14 + (seat % across) * step, y = band.top + 16 + Math.floor(seat / across) * step, item = bySeat.get(seat);
       if (item) {
@@ -632,10 +630,6 @@ function drawScene(canvas, day, time, flash) {
       else dot(ctx, x, y, 11, colour.off, colour.line, true);
     }
   });
-  ctx.strokeStyle = colour.line;
-  ctx.beginPath();
-  ctx.moveTo(0, 172); ctx.lineTo(width, 172);
-  ctx.stroke();
   return state;
 }
 

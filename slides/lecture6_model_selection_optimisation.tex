@@ -35,7 +35,7 @@
 \begin{frame}{The answer in one slide}
   \small
   \begin{block}{Keep the roster. Pilot one more agent, 09:00--11:00.}
-    About 22 fewer abandoned calls a day, plausibly 19 to 26.
+    About 22 fewer abandoned calls a day, plausibly 20 to 26.
   \end{block}
 
   \vspace{0.2em}
@@ -43,7 +43,7 @@
     \setlength{\itemsep}{0.35em}
     \item \textbf{Where to add:} the morning peak gives the most per
       agent-hour under every assumption we tested.
-    \item \textbf{Cutting staff:} each agent-hour saved costs 6 to 13
+    \item \textbf{Cutting staff:} each agent-hour saved costs 6 to 14
       abandoned callers, in every period.
     \item \textbf{What the data cannot settle:} the optimal roster. That
       needs a service target or a cost per agent-hour from the bank,
@@ -69,9 +69,9 @@
     \toprule
     Served within a minute & Role & Recorded & Model\\
     \midrule
-    1--14 November & fit the inputs & 63.0\% & 51.9\%\\
-    15--30 November & choose the model & 55.5\% & 57.0\%\\
-    December & final check & 53.3\% & 52.7\%\\
+    1--14 November & fit the inputs & 63.1\% & 51.4\%\\
+    15--30 November & choose the model & 54.7\% & 57.5\%\\
+    December & final check & 52.9\% & 53.3\%\\
     \bottomrule
   \end{tabular}
 
@@ -81,9 +81,9 @@
   \begin{itemize}
     \item The December match is partly luck. Calls ran 10\% longer than
       in early November. With the real call lengths the model is
-      5.8 points too low.
+      5.0 points too low.
     \item Whether idle agents sat ready is unknown. Counting them fits
-      early November and is 11 points too high in December.
+      early November and is 13 points too high in December.
   \end{itemize}
 
   \vspace{0.3em}
@@ -93,7 +93,7 @@
 
 \begin{frame}{One more agent: how much, and how sure?}
   \small
-  One extra general agent in one period, every Sunday--Thursday.
+  One extra agent in one period, every Sunday--Thursday.
 
   \vspace{0.4em}
   \centering
@@ -104,9 +104,9 @@
     \cmidrule(lr){3-4}
     Period & hours & Estimate & \multicolumn{1}{c}{Plausible range} & agent-hour\\
     \midrule
-    09:00--11:00 & 2 & 22 & \multicolumn{1}{c}{19--26} & 10.9\\
-    11:00--17:00 & 6 & 52 & \multicolumn{1}{c}{39--64} & 8.6\\
-    17:00--23:00 & 6 & 34 & \multicolumn{1}{c}{23--45} & 5.7\\
+    09:00--11:00 & 2 & 22 & \multicolumn{1}{c}{20--26} & 11.0\\
+    11:00--17:00 & 6 & 52 & \multicolumn{1}{c}{50--64} & 8.7\\
+    17:00--23:00 & 6 & 33 & \multicolumn{1}{c}{27--44} & 5.5\\
     \bottomrule
   \end{tabular}
 
@@ -115,14 +115,14 @@
   Three sources of uncertainty, for the morning peak:
   \begin{itemize}
     \item \textbf{Simulation noise:} $\pm 1$ call. Negligible.
-    \item \textbf{Only ten training days:} 19 to 26. The largest.
+    \item \textbf{Only ten training days:} 20 to 26. The largest.
     \item \textbf{Unknown roster, longer calls:} 19 to 23 across four
       versions of the model.
   \end{itemize}
 
   \vspace{0.3em}
-  The ranking survives all three: the morning peak comes first in 99\%
-  of the re-estimates and in all four versions.
+  The ranking survives all three: the morning peak comes first in every
+  re-estimate and in all four versions.
 \end{frame}
 
 \begin{frame}{What is optimal depends on what the bank wants}
@@ -135,8 +135,8 @@
     \cmidrule(l){2-3}
     The bank's goal & Chosen model & Four models\\
     \midrule
-    Target: 75\% within 1 min, every period & $+27$ & $+18$ to $+40$\\
-    Cost--benefit: lost caller $= \tfrac15$ agent-hour & $+25$ & $+10$ to $+27$\\
+    Target: 75\% within 1 min, every period & $+26$ & $+11$ to $+34$\\
+    Cost--benefit: lost caller $= \tfrac15$ agent-hour & $+25$ & $+11$ to $+27$\\
     Cost--benefit: lost caller $= \tfrac1{10}$ agent-hour & $+1$ & $-15$ to $+1$\\
     \bottomrule
   \end{tabular}

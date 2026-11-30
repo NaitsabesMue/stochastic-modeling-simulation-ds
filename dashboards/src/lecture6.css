@@ -86,7 +86,6 @@ canvas { display:block; width:100%; }
 .key { gap:.45rem 1.2rem; }
 .legend.key span::before { width:.62rem; height:.62rem; border-radius:50%; background:var(--teal); }
 .legend.key .priority::before { background:var(--gold); }
-.legend.key .internet::before { background:#2b69a4; }
 .legend.key .late::before { background:var(--teal); box-shadow:0 0 0 2px var(--ink); }
 .legend.key .lost::before { background:white; box-shadow:0 0 0 2px #b3261e; }
 .legend.key .free::before { background:white; box-shadow:0 0 0 2px var(--teal); }

@@ -1,9 +1,6 @@
 "use strict";
 const report = JSON.parse(el("report-data").textContent);
 initChoices(-1, ["byPeriod", "byType", "pooled", "recorded"]);
-options(el("pool"), model.pools.map((name, i) => [i, name + " agents"]));
-el("pool-note").textContent = "On the fit dates, " + report.pools.internetOnlyAgents
-  + " agents took internet calls only and handled " + report.pools.internetShare + "% of them.";
 const partNames = {fit: "1–14 November", validation: "15–30 November", test: "December"};
 const replayKey = (choice, service = choice.service) => [service, choice.patience, choice.order, choice.capacity].join("/");
 
@@ -118,15 +115,14 @@ function render() {
       + " matched sets of draws. The figures pool callers by their request time.";
 
   // Recorded activity and the capacity each assumption reads from it.
-  const pool = Number(el("pool").value);
+  const pool = 0;
   tableRows("activity", model.epochs.map((name,j) => {
     const e = check.epochs[j].pools[pool], train = report.periods.fit[choice.group].epochs[j].pools[pool];
     return [name + " · " + clockRange(j), fmt(e.waitingShare, "%"), fmt(e.busy), fmt(e.whileWaiting), e.peakRange.join("–"),
       fmt(train.whileWaiting), fmt(meanCapacity(choice.group, choice.capacity, pool, j))];
   }));
   const trainBusy = report.periods.fit[choice.group].epochs[i].pools[pool].busyShare, nowBusy = selected.pools[pool].busyShare;
-  el("occupancy-label").textContent = "Share of clock time with each number of " + model.pools[pool].toLowerCase()
-    + " agents on calls · " + (i === whole ? "whole day" : clockRange(i));
+  el("occupancy-label").textContent = "Share of clock time with each number of agents on calls · " + (i === whole ? "whole day" : clockRange(i));
   tableRows("occupancy", Array.from({length:Math.max(trainBusy.length,nowBusy.length)}, (_, n) =>
     [String(n), fmt(trainBusy[n] || 0, "%"), fmt(nowBusy[n] || 0, "%")]));
 
@@ -149,5 +145,5 @@ function render() {
   }));
   for (const id of ["to-sim","start-sim"]) el(id).href = otherPage("lecture6_simulation.html");
 }
-for (const id of [...fields, "split", "graph", "pool"]) el(id).addEventListener("change", render);
+for (const id of [...fields, "split", "graph"]) el(id).addEventListener("change", render);
 render();

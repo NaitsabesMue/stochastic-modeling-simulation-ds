@@ -23,8 +23,8 @@
 </section>
 
 <section class="panel">
-  <div class="panel-head"><h2>2. What does one general agent change?</h2><span class="muted" id="steps-title"></span></div>
-  <p>Add or remove one general agent in a single period and leave the rest of the day as it is. Shares refer to callers who request an agent in that period. Abandoned calls count the whole day, because a shorter line also helps the next period.</p>
+  <div class="panel-head"><h2>2. What does one agent change?</h2><span class="muted" id="steps-title"></span></div>
+  <p>Add or remove one agent in a single period and leave the rest of the day as it is. Shares refer to callers who request an agent in that period. Abandoned calls count the whole day, because a shorter line also helps the next period.</p>
   <div class="table-wrap"><table><thead>
     <tr><th scope="col" rowspan="2">Period</th><th scope="col" rowspan="2">Agent-hours<br>per day</th><th scope="col" rowspan="2">Served within<br>1 min today</th><th scope="colgroup" colspan="3">One more agent</th><th scope="colgroup" colspan="3">One agent fewer</th></tr>
     <tr><th scope="col">Served within 1 min</th><th scope="col">Abandoned calls<br>avoided per day</th><th scope="col">Avoided per<br>agent-hour</th><th scope="col">Served within 1 min</th><th scope="col">Extra abandoned<br>calls per day</th><th scope="col">Extra per agent-<br>hour saved</th></tr>
@@ -44,13 +44,13 @@
 
 <section class="panel">
   <h2>3. What staffing does the bank’s goal ask for?</h2>
-  <p>An optimal schedule needs a goal from the bank. A service target is a requirement, met whatever it costs. Cost–benefit adds an agent-hour only while the abandoned calls it prevents are worth more than it costs. Its break-even is the cost of an agent-hour divided by the value of one lost caller: at €30 an hour and €6 a caller, an agent-hour must prevent 5 abandoned calls. The table reads the staffing each rule asks for from simulations that shift the general agents by −2 to +4 in every staffed period.</p>
+  <p>An optimal schedule needs a goal from the bank. A service target is a requirement, met whatever it costs. Cost–benefit adds an agent-hour only while the abandoned calls it prevents are worth more than it costs. Its break-even is the cost of an agent-hour divided by the value of one lost caller: at €30 an hour and €6 a caller, an agent-hour must prevent 5 abandoned calls. The table reads the staffing each rule asks for from simulations that shift the agents by −2 to +4 in every staffed period.</p>
   <div class="selectors">
     <label>The bank’s goal<select id="rule"><option value="level">Service target: meet it in every period</option><option value="value">Cost–benefit: add an agent-hour while the calls it saves are worth its cost</option></select></label>
     <label><span id="threshold-label">Threshold</span><input id="threshold" type="number" required></label>
   </div>
   <div class="table-wrap"><table><thead>
-    <tr><th scope="col" rowspan="2">Period</th><th scope="col" rowspan="2">General agents<br>today</th><th scope="col" rowspan="2">Served within<br>1 min today</th><th scope="colgroup" colspan="4">Change in general agents by scenario</th><th scope="col" rowspan="2">Chosen model,<br>95% of refits</th></tr>
+    <tr><th scope="col" rowspan="2">Period</th><th scope="col" rowspan="2">Agents<br>today</th><th scope="col" rowspan="2">Served within<br>1 min today</th><th scope="colgroup" colspan="4">Change in agents by scenario</th><th scope="col" rowspan="2">Chosen model,<br>95% of refits</th></tr>
     <tr><th scope="col">Chosen model</th><th scope="col">Longer calls</th><th scope="col">Spare agents</th><th scope="col">Spare agents,<br>longer calls</th></tr>
   </thead><tbody id="plan"></tbody><tfoot id="plan-total"></tfoot></table></div>
   <p class="muted note" id="plan-note"></p>
@@ -59,8 +59,8 @@
 
 <form id="experiment" class="panel">
   <h2>4. Test a staffing plan</h2>
-  <p>Run two versions of the same simulated days. Both see the same callers, call lengths and patience. The second applies your plan to the general agents.</p>
-  <h3 style="margin-top:.8rem">Change in general agents by period</h3>
+  <p>Run two versions of the same simulated days. Both see the same callers, call lengths and patience. The second applies your plan to the agents.</p>
+  <h3 style="margin-top:.8rem">Change in agents by period</h3>
   <div class="selectors plan" id="plan-inputs"></div>
   <h3 style="margin-top:.8rem">Assumptions</h3>
   <div class="selectors">
@@ -82,7 +82,7 @@
 <p class="note" id="staff-hours"></p>
 </section>
 <section class="panel"><h2>Capacity and effect by period</h2>
-<div class="table-wrap"><table><thead><tr><th scope="col">Period</th><th scope="col">Mean general agents<br>today → plan</th><th scope="col">Served within 1 min<br>today → plan</th><th scope="col">Change</th><th scope="col">95% interval<br>(pp)</th><th scope="col">Abandoned calls per day,<br>change and 95% interval</th></tr></thead><tbody id="periods"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Period</th><th scope="col">Mean agents<br>today → plan</th><th scope="col">Served within 1 min<br>today → plan</th><th scope="col">Change</th><th scope="col">95% interval<br>(pp)</th><th scope="col">Abandoned calls per day,<br>change and 95% interval</th></tr></thead><tbody id="periods"></tbody></table></div>
 <p class="muted note">Percentage differences are in percentage points (pp). Within each pair, subtract today from the plan. The interval measures the Monte Carlo error of the average difference under the assumptions selected above. It says nothing about whether those assumptions hold at the bank. Each simulated day carries equal weight here, so levels differ slightly from the pooled shares in section 1.</p></section>
 <figure class="panel"><h2>Service within one minute</h2>
 <div class="legend"><span>Today</span><span>Plan</span></div>
@@ -93,7 +93,7 @@
 <section class="panel" style="margin-top:1rem"><h2>What happens in one simulated day?</h2>
 <div class="methods">
   <article><h3>Generate callers</h3><p>Draw exponential gaps at each period’s fitted rate. One Gamma draw scales all seven rates to make a whole day quieter or busier. Draw the call type and priority together from their early-November frequencies in that period.</p></article>
-  <article><h3>Staff the queue</h3><p>Each pool follows its half-hourly capacity. A level of 7.3 keeps seven agents for the half-hour and an eighth for its first nine minutes. An agent on a call when capacity falls finishes that call. A plan changes the general agents only.</p></article>
+  <article><h3>Staff the queue</h3><p>The agents follow the half-hourly capacity. A level of 7.3 keeps seven agents for the half-hour and an eighth for its first nine minutes. An agent on a call when capacity falls finishes that call.</p></article>
   <article><h3>Follow each caller</h3><p>The day starts empty at midnight, when the fitted night has about one request. Callers wait in arrival order and hang up when their patience runs out. Everyone who requests service that day is followed to an outcome.</p></article>
 </div>
 <p class="muted note">This page covers Sunday–Thursday, which has ten training dates. Friday and Saturday have two each and shorter opening hours, too little to fit a day of their own. The log has no cost of an agent-hour, no value of an answered call and no roster, so the bank must supply its goal.</p>

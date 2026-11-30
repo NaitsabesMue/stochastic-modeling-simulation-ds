@@ -2,9 +2,9 @@
 /* Animate one day of the call centre: callers arrive, wait, reach an agent or hang up. */
 const DAY = QueueModel.DAY, END = DAY + 1800;
 const recorded = window.RECORDED_DAYS || null;
-const colour = {regular: "#007266", priority: "#a95913", internet: "#2b69a4", lost: "#b3261e",
+const colour = {regular: "#007266", priority: "#a95913", lost: "#b3261e",
   ink: "#17313a", muted: "#52666c", line: "#d5dfda", idle: "#ffffff", off: "#eef2ef"};
-const classOf = item => item.pool === 1 ? "internet" : item.high ? "priority" : "regular";
+const classOf = item => item.high ? "priority" : "regular";
 const hhmmss = t => {
   const s = Math.floor(t);
   return [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map(x => String(x).padStart(2, "0")).join(":");
@@ -112,11 +112,10 @@ function dot(ctx, x, y, r, fill, stroke, dashed) {
   }
 }
 
-// One panel shows the general pool above the internet pool. Each pool has
-// its waiting line on the left and its agents on the right.
+// One panel shows the waiting line on the left and the agents on the right.
 function drawScene(canvas, day, time, flash) {
-  const [ctx, width] = prepare(canvas, 250);
-  const split = Math.max(260, width * 0.56), bands = [{top: 26, height: 132}, {top: 190, height: 50}];
+  const [ctx, width] = prepare(canvas, 180);
+  const split = Math.max(260, width * 0.56), bands = [{top: 26, height: 150}];
   const state = {waiting: 0, busy: 0, requests: 0, timely: 0, lost: 0, served: 0, wait: 0};
   ctx.font = "600 12px system-ui, sans-serif";
   ctx.textBaseline = "middle";
@@ -136,7 +135,7 @@ function drawScene(canvas, day, time, flash) {
     }
     ctx.fillStyle = colour.muted;
     ctx.textAlign = "left";
-    ctx.fillText((pool === 0 ? "Banking calls" : "Internet calls") + " · " + line.length + " waiting", 4, band.top - 12);
+    ctx.fillText("Waiting line · " + line.length + " waiting", 4, band.top - 12);
     // Waiting callers: the longest wait stands next to the agents.
     const gap = 13, perRow = Math.max(4, Math.floor((split - 40) / gap)), rows = Math.floor(band.height / gap) - 1;
     line.slice(0, perRow * rows).forEach((item, i) => {
@@ -166,7 +165,7 @@ function drawScene(canvas, day, time, flash) {
     const count = Math.max(day.seats[pool].length, available ?? 0), step = 30, across = Math.max(3, Math.floor((width - split - 10) / step));
     ctx.fillStyle = colour.muted;
     const on = Array.from({length: count}, (_, seat) => bySeat.has(seat) || present(seat)).filter(Boolean).length;
-    ctx.fillText(name + " agents · " + calls.length + " on calls" + (available !== null ? " · " + available + " scheduled" : " · " + on + " present"), split, band.top - 12);
+    ctx.fillText("Agents · " + calls.length + " on calls" + (available !== null ? " · " + available + " scheduled" : " · " + on + " present"), split, band.top - 12);
     for (let seat = 0; seat < count; seat++) {
       const x = split + 14 + (seat % across) * step, y = band.top + 16 + Math.floor(seat / across) * step, item = bySeat.get(seat);
       if (item) {
@@ -181,10 +180,6 @@ function drawScene(canvas, day, time, flash) {
       else dot(ctx, x, y, 11, colour.off, colour.line, true);
     }
   });
-  ctx.strokeStyle = colour.line;
-  ctx.beginPath();
-  ctx.moveTo(0, 172); ctx.lineTo(width, 172);
-  ctx.stroke();
   return state;
 }
 

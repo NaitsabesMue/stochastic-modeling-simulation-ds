@@ -90,7 +90,7 @@ const QueueModel = (() => {
     return {calls, shifts};
   }
 
-  // A staffing plan adds or removes general agents by period on the focal day.
+  // A staffing plan adds or removes agents by period on the focal day.
   function capacity(shift, change, pool) {
     const delta = pool === 0 && shift.focal && change.agents ? change.agents[shift.epoch] || 0 : 0;
     return Math.max(0, shift.n + delta);
@@ -144,7 +144,7 @@ const QueueModel = (() => {
     return waits;
   }
 
-  // General agent-hours scheduled in each period of the focal day.
+  // Agent-hours scheduled in each period of the focal day.
   function agentHours(shifts, change, periods) {
     const hours = new Array(periods).fill(0);
     shifts[0].forEach((shift, i) => {

@@ -11,7 +11,7 @@ const signedCount = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
 
 /* ---------- The staffing a decision rule asks for ---------- */
 // `levels` and `lost` hold one value per entry of `deltas` for a single period.
-// Return the index of the chosen change in general agents.
+// Return the index of the chosen change in agents.
 function choose(levels, lost, hours, rule, threshold) {
   if (rule === "level") {
     const index = levels.findIndex(level => level >= threshold);
@@ -68,7 +68,7 @@ function renderRule() {
   tableRows("plan-total", [["Agent-hours per day against today", "", "", ...totals,
     fmt(percentile(refitHours, 0.025), "", true, 0) + " to " + fmt(percentile(refitHours, 0.975), " h", true, 0)]]);
   el("plan-note").textContent = (rule === "level"
-    ? "Each cell is the smallest change in general agents that serves " + threshold + "% of that period’s callers within a minute."
+    ? "Each cell is the smallest change in agents that serves " + threshold + "% of that period’s callers within a minute."
       + " A negative number means the period would still meet the target with fewer agents."
     : "Each cell adds agents while one more agent-hour prevents at least " + threshold + " abandoned calls, and removes them while an agent-hour saved loses fewer than that."
       + " A break-even of " + threshold + " means one lost caller is worth 1/" + threshold + " of an agent-hour’s cost.")
@@ -139,12 +139,12 @@ function renderAnswer() {
       + " recorded (" + gap("test") + "). Single December days differ from their replay by " + fmt(check.test.dailyError)
       + " points on average. The model is " + gap("fit") + " on early November itself. A version with spare agents fits those dates and is "
       + fmt(check.test.forecastSpare[whole][0] - day("test"), " points", true) + " in December. The scenarios below carry both."],
-    ["A cut is hard to justify.", "Removing one general agent loses " + range(cutRange[0], cutRange[1])
+    ["A cut is hard to justify.", "Removing one agent loses " + range(cutRange[0], cutRange[1])
       + " callers for each agent-hour saved, across all staffed periods and all four scenarios. The cheapest cut is in the "
       + model.epochs[cheapest.p].toLowerCase() + "."
       + (asymmetric ? " In every period a cut loses more callers than an added agent would save." : "")
       + " A cut pays only if the bank values an agent-hour above that many lost callers."],
-    ["If the bank adds staff, start at " + clockRange(first) + ".", "One more general agent in the "
+    ["If the bank adds staff, start at " + clockRange(first) + ".", "One more agent in the "
       + model.epochs[first].toLowerCase() + " avoids about " + fmt(-add.lost[0], "", false, 0) + " abandoned calls a day, or "
       + fmt(perHour(reference, first)) + " per agent-hour. The four scenarios give " + range(perDay[0], perDay[1], "", 0)
       + " a day (" + range(hourly[0], hourly[1]) + " per agent-hour). Refitting on resampled training days gives "
@@ -173,7 +173,7 @@ function renderAnswer() {
 const form = el("experiment");
 let running = false;
 function updateControls() {
-  el("capacity-note").textContent = "General agents by period under this assumption: "
+  el("capacity-note").textContent = "Agents by period under this assumption: "
     + staffed.map(p => model.epochs[p] + " " + fmt(meanCapacity("work", el("capacity").value, 0, p))).join(" · ") + ".";
   for (const id of ["back-fit", "fit-link"]) el(id).href = otherPage("lecture6.html");
 }
@@ -240,7 +240,7 @@ async function run(event) {
         fmt(s.n ? s.mean : null, changeUnit, true), interval(s, changeUnit), String(s.n)];
     }));
     const day = lost[whole];
-    el("staff-hours").textContent = "General agent-hours per day: " + fmt(sum(before)) + " today, " + fmt(sum(after))
+    el("staff-hours").textContent = "Agent-hours per day: " + fmt(sum(before)) + " today, " + fmt(sum(after))
       + " with the plan (" + fmt(extra, " hours", true) + "). Abandoned calls per day: " + fmt(day.ref / day.n) + " today, "
       + fmt(day.alt / day.n) + " with the plan, a change of " + fmt(day.mean, "", true) + " " + interval(day) + "."
       + (extra ? " That is " + fmt(-day.mean / extra) + " abandoned calls avoided per added agent-hour." : "");

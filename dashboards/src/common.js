@@ -7,7 +7,7 @@ const groupNames = {work: "Sunday–Thursday", fri: "Friday", sat: "Saturday"};
 const names = ["Served within 1 min", "Abandonment", "Mean wait among served callers",
   "Within 1 min, priority 0 or 1", "Within 1 min, priority 2"];
 const units = ["%", "%", " s", "%", "%"];
-const serviceNames = {byPeriod: "Lognormal by period and agent pool", byType: "Lognormal by call type",
+const serviceNames = {byPeriod: "Lognormal by period", byType: "Lognormal by call type",
   pooled: "One lognormal", recorded: "Recorded durations"};
 const capacityNames = {waiting: "Busy while callers wait", mixed: "Busy while callers wait, spare otherwise",
   peak: "Daily peak of busy agents"};
