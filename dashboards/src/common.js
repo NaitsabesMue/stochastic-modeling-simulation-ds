@@ -9,8 +9,8 @@ const names = ["Served within 1 min", "Abandonment", "Mean wait among served cal
 const units = ["%", "%", " s", "%", "%"];
 const serviceNames = {byPeriod: "Lognormal by period", byType: "Lognormal by call type",
   pooled: "One lognormal", recorded: "Recorded durations"};
-const capacityNames = {waiting: "Busy while callers wait", mixed: "Busy while callers wait, spare otherwise",
-  peak: "Daily peak of busy agents"};
+const capacityNames = {waiting: "Busy while callers wait", mixed: "Plus spare agents while nobody waits",
+  peak: "Peak busy in each half-hour"};
 const clock = value => String(value / 3600).padStart(2, "0") + ":00";
 const clockRange = i => clock(model.edges[i]) + "–" + clock(model.edges[i + 1]);
 function options(node, choices) {

@@ -136,7 +136,7 @@ function render() {
     ["Patience: nobody hangs up", {patience: "none"}],
     ["Order: 90-second priority credit", {order: "credit"}],
     ["Capacity: spare agents when nobody waits", {capacity: "mixed"}],
-    ["Capacity: daily peak of busy agents", {capacity: "peak"}]];
+    ["Capacity: peak busy in each half-hour", {capacity: "peak"}]];
   tableRows("ladder", ladder.map(([label, change]) => {
     const variant = replayKey({...reference, ...change});
     const later = score(variant, "validation", choice.group), final = score(variant, "test", choice.group);

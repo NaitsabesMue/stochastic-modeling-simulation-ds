@@ -155,7 +155,7 @@ code { font-size:.9em; }
   <div class="methods">
     <article><h3>Waiting lines</h3><p>Each dot is one caller. The caller who has waited longest stands next to the agents. Each panel, recorded or simulated, has one line that all callers share. Orange dots are priority 2 callers.</p></article>
     <article><h3>Agents</h3><p>A filled circle is an agent on a call, and the white wedge grows as the call proceeds. In the records an agent counts as present from the first call of the day to the end of the last, so breaks stay invisible. In the model the scheduled number comes from the capacity estimate.</p></article>
-    <article><h3>Things to look for</h3><p>Find a moment when callers wait in the records while a present agent is free. Compare the number on calls in both panels during the morning peak. Switch the capacity to the daily peak and watch the model’s line disappear.</p></article>
+    <article><h3>Things to look for</h3><p>Find a moment when callers wait in the records while a present agent is free. Compare the number on calls in both panels during the morning peak. Switch the capacity to the peak in each half-hour and watch the model’s line disappear.</p></article>
   </div>
   <p class="muted note" id="missing" hidden>This copy contains no recorded calls and shows simulated days only. To replay recorded dates, place both raw months in <code>data/raw/</code> and run <code>python3 data/build_lecture6_dashboard.py</code>. The builder writes the call-by-call replay file to the Git-ignored folder <code>data/private/</code> on your computer.</p>
   <p class="muted note">Outcome shares count callers whose outcome is known by the time shown. The model draws call lengths and patience at random, so one replay is one possible version of the day. Change the seed to see another.</p>
@@ -174,8 +174,8 @@ const names = ["Served within 1 min", "Abandonment", "Mean wait among served cal
 const units = ["%", "%", " s", "%", "%"];
 const serviceNames = {byPeriod: "Lognormal by period", byType: "Lognormal by call type",
   pooled: "One lognormal", recorded: "Recorded durations"};
-const capacityNames = {waiting: "Busy while callers wait", mixed: "Busy while callers wait, spare otherwise",
-  peak: "Daily peak of busy agents"};
+const capacityNames = {waiting: "Busy while callers wait", mixed: "Plus spare agents while nobody waits",
+  peak: "Peak busy in each half-hour"};
 const clock = value => String(value / 3600).padStart(2, "0") + ":00";
 const clockRange = i => clock(model.edges[i]) + "–" + clock(model.edges[i + 1]);
 function options(node, choices) {
